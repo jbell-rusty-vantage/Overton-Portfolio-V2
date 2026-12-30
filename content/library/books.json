@@ -636,8 +636,8 @@
       {
        "component": "Link",
        "props": {
-        "text": "Source repository",
-        "url": "https://github.com/jbell-rusty-vantage/agentic-mission-control"
+        "text": "Mission Control in Abelon Labs",
+        "url": "https://github.com/jbell-rusty-vantage/Abelon-Labs/tree/main/platform/abelon-agent-platform/mission-control"
        }
       }
      ]
@@ -896,22 +896,15 @@
       {
        "component": "Link",
        "props": {
-        "text": "Product service repository",
-        "url": "https://github.com/jbell-rusty-vantage/ai-engineer-services"
+        "text": "AI Engineer in Abelon Labs",
+        "url": "https://github.com/jbell-rusty-vantage/Abelon-Labs/tree/main/domains/education/apps/ai-engineer"
        }
       },
       {
        "component": "Link",
        "props": {
-        "text": "Database contract repository",
-        "url": "https://github.com/jbell-rusty-vantage/agent-engineer-db-contract"
-       }
-      },
-      {
-       "component": "Link",
-       "props": {
-        "text": "Cloud agent knowledge repository",
-        "url": "https://github.com/jbell-rusty-vantage/ai-engineer-cloud-agent-knowledge-repo"
+        "text": "Database contract in Abelon Labs",
+        "url": "https://github.com/jbell-rusty-vantage/Abelon-Labs/tree/main/domains/education/apps/ai-engineer/data/postgres"
        }
       }
      ]
@@ -1508,8 +1501,8 @@
       {
        "component": "Link",
        "props": {
-        "text": "Source repository",
-        "url": "https://github.com/jbell-rusty-vantage/agent-knowledge-services"
+        "text": "Knowledge Services in Abelon Labs",
+        "url": "https://github.com/jbell-rusty-vantage/Abelon-Labs/tree/main/platform/abelon-agent-platform/knowledge-services"
        }
       }
      ]
@@ -2076,8 +2069,8 @@
       {
        "component": "Link",
        "props": {
-        "text": "Source repository",
-        "url": "https://github.com/jbell-rusty-vantage/biotech-knowledge-services"
+        "text": "Biotech in Abelon Labs",
+        "url": "https://github.com/jbell-rusty-vantage/Abelon-Labs/tree/main/domains/health/apps/biotech"
        }
       }
      ]

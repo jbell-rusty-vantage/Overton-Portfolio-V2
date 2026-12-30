@@ -358,8 +358,8 @@
           {
             "component": "Link",
             "props": {
-              "url": "https://github.com/jbell-rusty-vantage/agentic-mission-control",
-              "text": "Mission Control source repository"
+              "url": "https://github.com/jbell-rusty-vantage/Abelon-Labs/tree/main/platform/abelon-agent-platform/mission-control",
+              "text": "Mission Control in Abelon Labs"
             }
           }
         ]

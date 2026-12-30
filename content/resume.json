@@ -4,7 +4,7 @@
   "location": "Coral Springs, FL",
   "email": "johnoverton743@gmail.com",
   "profiles": [
-    { "label": "GitHub · jbell-rusty-vantage", "url": "https://github.com/jbell-rusty-vantage" },
+    { "label": "GitHub · Abelon Labs", "url": "https://github.com/jbell-rusty-vantage/Abelon-Labs" },
     { "label": "LinkedIn", "url": "https://www.linkedin.com/in/john-bell-1b6887271/" },
     { "label": "Portfolio", "url": "https://overton-portfolio-v2.vercel.app/" }
   ],
@@ -43,19 +43,19 @@
     },
     {
       "name": "Agentic Mission Control",
-      "links": [{ "label": "GitHub", "url": "https://github.com/jbell-rusty-vantage/agentic-mission-control" }],
+      "links": [{ "label": "Abelon Labs · Mission Control", "url": "https://github.com/jbell-rusty-vantage/Abelon-Labs/tree/main/platform/abelon-agent-platform/mission-control" }],
       "detail": "Built a Temporal and PostgreSQL control plane for multi-agent workflows. Integrated Deep Agents behind a provider-neutral contract with recovery, inspectable sessions, and independent review."
     },
     {
       "name": "AI Engineer Platform",
       "links": [
-        { "label": "Agent Knowledge Services", "url": "https://github.com/jbell-rusty-vantage/agent-knowledge-services" },
-        { "label": "AI Engineer Services", "url": "https://github.com/jbell-rusty-vantage/ai-engineer-services" }
+        { "label": "Abelon Labs · Knowledge Services", "url": "https://github.com/jbell-rusty-vantage/Abelon-Labs/tree/main/platform/abelon-agent-platform/knowledge-services" },
+        { "label": "Abelon Labs · AI Engineer", "url": "https://github.com/jbell-rusty-vantage/Abelon-Labs/tree/main/domains/education/apps/ai-engineer" }
       ],
       "detail": "Built shared capture, claim verification, and retrieval services, plus HTTP API, MCP, and CLI tools for student agents, educational content, and research reporting. Investor-facing tools are planned."
     }
   ],
-  "aiStatus": "The GitHub projects are in active development. See their repositories for test and deployment status.",
+  "aiStatus": "Both platforms are in active development in Abelon Labs. See the guides in that repository for test and deployment status.",
   "experience": [
     { "role": "Lead Developer", "company": "Vantage Movers", "dates": "2026 - Present", "detail": "Lead development across public websites, integrations, and internal operations tools." },
     { "role": "Outsourced Developer", "company": "AccuTitle / AccuAir", "dates": "2025 - 2026", "detail": "Helped modernize the web front end for real estate settlement software during a short client engagement." },
