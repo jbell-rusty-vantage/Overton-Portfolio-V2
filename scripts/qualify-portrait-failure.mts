@@ -1,7 +1,7 @@
 // Live provider-failure qualification: the real GatewayAgent calls the real gateway endpoint
 // with a deliberately invalid credential. Expect a rejected request, the reviewed-excerpt
 // fallback, no retry and a $0 settlement. Uses an in-memory ledger (no paid inference occurs).
-//   npx tsx scripts/qualify-portrait-failure.mts
+//   pnpm exec tsx scripts/qualify-portrait-failure.mts
 import { randomUUID } from "node:crypto";
 import { GatewayAgent } from "../lib/portrait/agent";
 import { runTurn } from "../lib/portrait/conversation";

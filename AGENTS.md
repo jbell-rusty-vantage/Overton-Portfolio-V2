@@ -22,7 +22,7 @@ Read the relevant documents below before changing behavior. Inspect more-specifi
 - Import Prisma through lib/db; never edit applied migrations or reset owner data.
 - Audit writes and snapshot content within the same transaction; respect display, scheduling and client redaction.
 - Preserve book/leaf identities, bookmark keys and resource disposal. Keep live voice disabled.
-- Use the guarded npm docs commands; private paths and authoring masters are excluded.
+- Use the guarded pnpm docs commands; private paths and authoring masters are excluded.
 
 ### Business logic and workflows (OKF)
 
@@ -68,12 +68,12 @@ Read `docs/agents/CODE-MAP.md` for source entrypoints, interfaces, dependencies,
 
 Run from this repository root; choose checks relevant to the change. Commands are documented here, never executed by the documentation updater.
 
-- `npm run typecheck`
-- `npm run lint`
-- `npm test`
-- `npm run test:safety`
-- `npm run build`
-- `npm run docs:check`
+- `pnpm run typecheck`
+- `pnpm run lint`
+- `pnpm test`
+- `pnpm run test:safety`
+- `pnpm run build`
+- `pnpm run docs:check`
 
 Documentation: `node .agent-docs/cli.mjs check --repo .`; refresh with `node .agent-docs/cli.mjs build --repo .`. Edit `.agent-docs/config.json` to change this guide.
 

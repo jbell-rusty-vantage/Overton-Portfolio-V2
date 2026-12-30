@@ -74,7 +74,7 @@ if (
 ) {
   try {
     if (!process.argv[2])
-      throw Error("Usage: npm run draft:review -- path/to/bundle.json");
+      throw Error("Usage: pnpm run draft:review path/to/bundle.json");
     const bytes = await readFile(process.argv[2]);
     if (bytes.length > 512000) throw Error("Draft bundle exceeds 500 KiB");
     console.table(reviewBundle(JSON.parse(bytes.toString("utf8"))));

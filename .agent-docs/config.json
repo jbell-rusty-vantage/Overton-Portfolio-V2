@@ -10,15 +10,15 @@
     "Import Prisma through lib/db; never edit applied migrations or reset owner data.",
     "Audit writes and snapshot content within the same transaction; respect display, scheduling and client redaction.",
     "Preserve book/leaf identities, bookmark keys and resource disposal. Keep live voice disabled.",
-    "Use the guarded npm docs commands; private paths and authoring masters are excluded."
+    "Use the guarded pnpm docs commands; private paths and authoring masters are excluded."
   ],
   "commands": [
-    "npm run typecheck",
-    "npm run lint",
-    "npm test",
-    "npm run test:safety",
-    "npm run build",
-    "npm run docs:check"
+    "pnpm run typecheck",
+    "pnpm run lint",
+    "pnpm test",
+    "pnpm run test:safety",
+    "pnpm run build",
+    "pnpm run docs:check"
   ],
   "docs": [
     {

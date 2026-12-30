@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Runs during `npm run build` (i.e. on every Vercel build) and locally via `npm run db:deploy`.
+// Runs during `pnpm run build` (i.e. on every Vercel build) and locally via `pnpm run db:deploy`.
 //
 // 1. Resolves a DIRECT (non-pooled) Postgres URL — Prisma Migrate needs session-level
 //    advisory locks, which Neon's PgBouncer pooler (host contains "-pooler") does not provide.

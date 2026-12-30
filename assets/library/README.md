@@ -21,8 +21,8 @@ $blenderBin = 'C:\Users\Pinda\AppData\Local\Programs\Blender\blender-5.2.2-windo
 python assets/library/illustrate.py
 & $blenderBin --background --python-exit-code 1 --python assets/library/build.py
 & $blenderBin --background --python-exit-code 1 --python assets/library/build.py -- --low
-npm run assets:pack
-npm test
+pnpm run assets:pack
+pnpm test
 ```
 
 The illustration generator uses Pillow and NumPy. The timber images are included, so Blender can also rebuild the hall independently of that generator. The standard build saves the editable source and renders landscape and portrait entrance posters with Cycles. Both builds bake diffuse lighting into mesh corners. The low-detail build reduces geometry in globe lamps, moldings, hardware and book spines. Raw exports are written to the ignored `.local-library` directory.

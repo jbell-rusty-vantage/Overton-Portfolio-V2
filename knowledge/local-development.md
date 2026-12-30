@@ -1,7 +1,7 @@
 ---
 type: "Architecture Concept"
 title: "Local office, samples and development"
-description: "Use Node 24 and npm ci. npm run admin:local opens the real local content office on 127.0.0.1:3078; its saves use the configured database and actor local-office. Account changes still require a real session. npm run preview:library uses port 3077 and a scoped review projection; preview visibility is not publication."
+description: "Use Node 24 and pnpm install --frozen-lockfile. pnpm run admin:local opens the real local content office on 127.0.0.1:3078; its saves use the configured database and actor local-office. Account changes still require a real session. pnpm run preview:library uses port 3077 and a scoped review projection; preview visibility is not publication."
 tags: ["local", "development"]
 owner: "identity-office"
 implementation_status: "implemented"
@@ -11,8 +11,8 @@ sources: [{"id": "implementation", "resource": "../scripts/preview-library.mjs",
 
 # Local office, samples and development
 
-Use Node 24 and npm ci. npm run admin:local opens the real local content office on 127.0.0.1:3078; its saves use the configured database and actor local-office. Account changes still require a real session. npm run preview:library uses port 3077 and a scoped review projection; preview visibility is not publication.
+Use Node 24 and pnpm install --frozen-lockfile. pnpm run admin:local opens the real local content office on 127.0.0.1:3078; its saves use the configured database and actor local-office. Account changes still require a real session. pnpm run preview:library uses port 3077 and a scoped review projection; preview visibility is not publication.
 
-/samples and /dev/library-admin are development-only fictional browser-local editing. npm run test:admin and test:office create disposable PostgreSQL-compatible data and never need owner records. npm run build:local avoids migration; npm run build runs the guarded migration deployment path. Stop the owning test server before starting another on the same port.
+/samples and /dev/library-admin are development-only fictional browser-local editing. pnpm run test:admin and test:office create disposable PostgreSQL-compatible data and never need owner records. pnpm run build:local avoids migration; pnpm run build runs the guarded migration deployment path. Stop the owning test server before starting another on the same port.
 
 [Source](../scripts/preview-library.mjs) · [Verification](../scripts/test-library-admin.mjs)
