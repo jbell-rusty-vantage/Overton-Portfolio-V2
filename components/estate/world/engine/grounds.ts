@@ -22,6 +22,9 @@ export type Grounds = {
   /** Advance wind, figures and light. Return true while anything is moving. */
   update(dt: number, camera: THREE.Vector3): boolean;
   setEnvironment(palette: EnvironmentPalette): void;
+  /** Cast real shadows from the house and planting while the visitor is out of doors;
+      indoors the shade painted on the ground stands in for them. */
+  castShadows(on: boolean): void;
   dispose(): void;
 };
 /** Trunks, hedges, beds, fences, the bench and the people who stand or sit: circles on
@@ -43,7 +46,7 @@ export function groundHeight(x: number, z: number) {
 const SHADE_RECT = { x0: -40, z0: -55, size: 130 };
 
 type Wind = { value: number };
-type Shared = { time: Wind; shade: { value: THREE.Texture | null }; rect: { value: THREE.Vector4 }; macro: { value: THREE.Texture | null } };
+type Shared = { time: Wind; shade: { value: THREE.Texture | null }; rect: { value: THREE.Vector4 }; macro: { value: THREE.Texture | null }; painted: Wind };
 /** Teach a standard material the three things the grounds need: painted shade looked
     up along the sun's ray, air moving through leaves, and crowns shaded as soft volumes. */
 function outdoor<M extends THREE.Material>(material: M, shared: Shared, options: { shade?: boolean; wind?: boolean; soft?: boolean; macro?: boolean; fill?: number }) {
@@ -55,6 +58,7 @@ function outdoor<M extends THREE.Material>(material: M, shared: Shared, options:
     shader.uniforms.uShade = shared.shade;
     shader.uniforms.uShadeRect = shared.rect;
     shader.uniforms.uMacro = shared.macro;
+    shader.uniforms.uPainted = shared.painted;
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vGroundsPos;\nuniform float uTime;\n" + (options.wind ? "attribute float aWind;\n" : ""))
       .replace(
@@ -72,7 +76,7 @@ function outdoor<M extends THREE.Material>(material: M, shared: Shared, options:
             : ""),
       )
       .replace("#include <project_vertex>", "#include <project_vertex>\nvGroundsPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
-    let fragment = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vGroundsPos;\nuniform float uTime;\nuniform sampler2D uShade;\nuniform vec4 uShadeRect;\nuniform sampler2D uMacro;");
+    let fragment = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vGroundsPos;\nuniform float uTime;\nuniform float uPainted;\nuniform sampler2D uShade;\nuniform vec4 uShadeRect;\nuniform sampler2D uMacro;");
     let colour = "#include <map_fragment>\n";
     if (options.macro)
       colour += `{
@@ -88,7 +92,7 @@ function outdoor<M extends THREE.Material>(material: M, shared: Shared, options:
       colour += `{
   vec2 sp = vGroundsPos.xz + vec2(${SHADE.x.toFixed(4)}, ${SHADE.z.toFixed(4)}) * max(vGroundsPos.y, 0.0);
   sp += 0.03 * vec2(sin(uTime * 1.1 + sp.x * 1.9 + sp.y * 0.7), cos(uTime * 0.87 + sp.y * 2.3 + sp.x * 0.5));
-  float sh = texture2D(uShade, (sp - uShadeRect.xy) * uShadeRect.zw).r;
+  float sh = texture2D(uShade, (sp - uShadeRect.xy) * uShadeRect.zw).r * uPainted;
   diffuseColor.rgb *= mix(vec3(1.0), vec3(0.3, 0.37, 0.52), sh);
 }
 `;
@@ -154,6 +158,7 @@ export function buildGrounds(options: {
     shade: { value: null },
     rect: { value: new THREE.Vector4(SHADE_RECT.x0, SHADE_RECT.z0, 1 / SHADE_RECT.size, 1 / SHADE_RECT.size) },
     macro: { value: macroTexture(31) },
+    painted: { value: 1 },
   };
   // The same crown shadow crosses the weatherboards at the height reached by the
   // sun ray. Clone only exterior joinery materials: indoor plaster stays untouched.
@@ -440,9 +445,28 @@ export function buildGrounds(options: {
   groundsObstacles.length = 0;
   groundsObstacles.push(...obstaclesFor(tier), ...people.obstacles);
 
+  // Everything that stands in the sun. The house's envelope is included only out of
+  // doors: indoors it would shut the low sun out of the library.
+  const casters: THREE.Mesh[] = [];
+  const receivers: THREE.Mesh[] = [];
+  for (const o of root.children)
+    if (o instanceof THREE.Mesh && !/sky|far woods/.test(o.name)) {
+      receivers.push(o);
+      if (!/lawn|gravel/.test(o.name)) casters.push(o);
+    }
+  people.group.traverse((o) => { if (o instanceof THREE.SkinnedMesh) { casters.push(o); receivers.push(o); } });
+  const envelope: { mesh: THREE.Mesh; cast: boolean }[] = [];
+  shell.traverse((o) => { if (o instanceof THREE.Mesh && o.visible && !/glaz|floor|ceiling/i.test(o.name)) envelope.push({ mesh: o, cast: o.castShadow }); });
+
   let time = 0, wind = 1;
   return {
     root,
+    castShadows(on) {
+      shared.painted.value = on ? 0 : 1;
+      for (const m of casters) m.castShadow = on;
+      for (const m of receivers) m.receiveShadow = on;
+      for (const { mesh, cast } of envelope) mesh.castShadow = on || cast;
+    },
     setEnvironment(palette) {
       materials.crowns.color.set(palette.foliage);
       materials.plants.color.set(palette.foliage);

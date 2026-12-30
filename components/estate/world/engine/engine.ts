@@ -19,6 +19,7 @@ import { ResourceOwner } from "./resources";
 import { prepareScene } from "./readiness";
 import { Environment, type EnvironmentState } from "./environment";
 import { Artifact3D, type View } from "./artifact";
+import { Lens } from "./lens";
 import { Portrait } from "./portrait";
 import { buildGrounds, type Grounds } from "./grounds";
 import { ROOM, buildLibrary, dressShell, sky, type Finishes } from "./room";
@@ -146,6 +147,8 @@ export class Engine {
   private dust: THREE.Points | null = null;
   private readingLight = new THREE.SpotLight("#ffe7c0", 0, 2.2, 0.62, 0.6, 1.4);
   private sun: THREE.DirectionalLight | null = null;
+  private lens: Lens | null = null;
+  private outdoors: boolean | null = null;
   private atmosphere: Environment;
   private atmosphereDucked = false;
   private grounds: Grounds | null = null;
@@ -184,6 +187,7 @@ export class Engine {
     this.renderer.toneMappingExposure = 0.92;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    if (tier === "high") this.lens = new Lens(this.renderer);
     canvas.setAttribute("data-backend", "webgl2");
     canvas.setAttribute("data-tier", tier);
     this.scene.background = sky();
@@ -228,7 +232,7 @@ export class Engine {
     sun.target.position.set(-4.6, ROOM.floor, 0.2);
     sun.position.copy(sun.target.position).addScaledVector(dir, -14);
     sun.castShadow = true;
-    const size = tier === "high" ? 2048 : 1024;
+    const size = tier === "high" ? 4096 : 1024;
     sun.shadow.mapSize.set(size, size);
     Object.assign(sun.shadow.camera, { left: -5.4, right: 5.4, top: 5.2, bottom: -4.2, near: 2, far: 26 });
     sun.shadow.bias = -0.0006;
@@ -259,6 +263,26 @@ export class Engine {
     this.readingLight.shadow.bias = -0.002;
     this.readingLight.shadow.autoUpdate = false;
     this.scene.add(this.readingLight, this.readingLight.target);
+  }
+
+  /** The sun has one shadow map. Indoors it covers the library closely; out of doors it
+      is framed on the house and the near trees, whose shadows are then really cast. */
+  private frameSun(outside: boolean) {
+    if (!this.sun || this.o.tier !== "high" || this.outdoors === outside) return;
+    this.outdoors = outside;
+    const { sun } = this;
+    const dir = new THREE.Vector3(0.36, -0.56, -0.75).normalize();
+    sun.target.position.set(...((outside ? [0, 0, 12] : [-4.6, ROOM.floor, 0.2]) as [number, number, number]));
+    sun.position.copy(sun.target.position).addScaledVector(dir, outside ? -52 : -14);
+    Object.assign(
+      sun.shadow.camera,
+      outside ? { left: -34, right: 34, top: 30, bottom: -26, near: 4, far: 110 } : { left: -5.4, right: 5.4, top: 5.2, bottom: -4.2, near: 2, far: 26 },
+    );
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.shadow.normalBias = outside ? 0.05 : 0.025;
+    sun.target.updateMatrixWorld();
+    this.grounds?.castShadows(outside);
+    this.stir = 3;
   }
 
   private async load() {
@@ -1250,6 +1274,7 @@ export class Engine {
     this.last = now;
     this.clock += dt;
     let active = this.controller.update(dt);
+    this.frameSun(this.camera.position.z > 3.2);
     this.atmosphere.update(this.camera.position, !this.held);
     const inside = this.camera.position.x < -1.3 && this.camera.position.z < 3.2;
     // Drawers answer to where the visitor stands.
@@ -1338,7 +1363,8 @@ export class Engine {
     if (!inside && this.grounds?.update(dt, this.camera.position)) active = true;
     if (active || this.dirty) {
       this.dirty = false;
-      this.renderer.render(this.scene, this.camera);
+      if (this.lens) this.lens.render(this.scene, this.camera, !!this.held);
+      else this.renderer.render(this.scene, this.camera);
       this.placePages();
       // Protect the frame rate on slower graphics: give up resolution, never motion.
       this.fps.frames++;
@@ -1347,7 +1373,11 @@ export class Engine {
         // A third of recent frames missed their slot: render fewer pixels. The words on
         // an open page are DOM and stay sharp whatever the canvas resolution.
         const ratio = this.renderer.getPixelRatio();
-        if (this.fps.slow > 30 && ratio > 0.7) {
+        if (this.fps.slow > 30 && ratio <= 0.85 && this.lens?.enabled) {
+          // Resolution has already been given up once: the lens goes before the rest.
+          this.lens.enabled = false;
+          this.o.canvas.setAttribute("data-lens", "off");
+        } else if (this.fps.slow > 30 && ratio > 0.7) {
           this.renderer.setPixelRatio(ratio > 1 ? 1 : Math.max(0.7, ratio - 0.15));
           this.resize();
           this.o.canvas.setAttribute("data-ratio", String(this.renderer.getPixelRatio()));
@@ -1425,6 +1455,7 @@ export class Engine {
     this.shelf.dispose();
     this.artifacts.forEach((a) => a.dispose());
     this.portrait?.dispose();
+    this.lens?.dispose();
     this.grounds?.dispose();
     this.kit?.dispose();
     this.screenTexture?.dispose();
