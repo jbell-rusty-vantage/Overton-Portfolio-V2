@@ -20,6 +20,7 @@ import { prepareScene } from "./readiness";
 import { Environment, type EnvironmentState } from "./environment";
 import { Artifact3D, type View } from "./artifact";
 import { Lens } from "./lens";
+import { loadScans } from "./scans";
 import { Portrait } from "./portrait";
 import { buildGrounds, type Grounds } from "./grounds";
 import { ROOM, buildLibrary, dressShell, sky, type Finishes } from "./room";
@@ -243,10 +244,10 @@ export class Engine {
     this.sun = sun;
     this.scene.add(sun, sun.target);
     // Sky light entering by the sashes, and its warm return from the sunlit boards.
-    const fill = new THREE.PointLight("#fff1dc", 2.6, 9, 1.6);
+    const fill = new THREE.PointLight("#fff1dc", tier === "high" ? 3.6 : 2.6, 9, 1.6);
     fill.position.set(-5.0, 2.5, 2.35);
     this.scene.add(fill);
-    const bounce = new THREE.PointLight("#ffb072", tier === "high" ? 1.5 : 1.1, 6, 1.8);
+    const bounce = new THREE.PointLight("#ffb072", tier === "high" ? 2.1 : 1.1, 6, 1.8);
     bounce.position.set(-5.1, 0.95, 0.4);
     this.scene.add(bounce);
     this.fire = new THREE.PointLight("#ff8a3c", 0.75, 6, 1.9);
@@ -296,6 +297,7 @@ export class Engine {
         if (this.disposed) return null;
         return kit;
       });
+      const scansLoading = o.tier === "high" ? loadScans(this.resources) : Promise.resolve(null);
       const gltf = await loader.loadAsync(o.scene, (e) => {
         if (e.lengthComputable && e.total) o.events.progress(Math.round((92 * e.loaded) / e.total));
       });
@@ -306,9 +308,12 @@ export class Engine {
       const kit = await kitLoading;
       if (this.disposed) return;
       this.kit = kit;
-      const library = buildLibrary(o.tier, kit);
+      const scans = await scansLoading;
+      if (this.disposed) return;
+      o.canvas.setAttribute("data-surfaces", scans ? "photographed" : "painted");
+      const library = buildLibrary(o.tier, kit, scans);
       o.canvas.setAttribute("data-kit", library.kit.length ? "blender" : "code");
-      dressShell(gltf.scene, library.finishes);
+      dressShell(gltf.scene, library.finishes, scans);
       this.scene.add(gltf.scene, library.root);
       // The static bake is an opt-in comparison until its light and colour have been
       // visually qualified. Moving parts always remain the same authored kit.
@@ -323,7 +328,7 @@ export class Engine {
           this.invalidate();
         }).catch(() => o.canvas.setAttribute("data-lighting", "live-fallback"));
       }
-      this.grounds = buildGrounds({ tier: o.tier, reduced: o.reduced, scene: this.scene, shell: gltf.scene });
+      this.grounds = buildGrounds({ tier: o.tier, reduced: o.reduced, scene: this.scene, shell: gltf.scene, scans, renderer: this.renderer });
       this.atmosphere.refresh();
       this.scene.add(this.grounds.root);
       this.dress(library.finishes, library.flames, library.shelves.projects);

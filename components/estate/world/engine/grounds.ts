@@ -11,6 +11,8 @@
 import * as THREE from "three";
 import type { EnvironmentPalette } from "./environment";
 import { seeded, type Tier } from "./kit";
+import { raiseTurf, type Turf } from "./grounds/turf";
+import { scaled, type Scans, type Surface } from "./scans";
 import { layEdging, layGravel, raiseFences, raiseOutbuilding, setBench, setSign, shadeHedges } from "./grounds/built";
 import { Mesher, flat, growTree, hedgeBox, shrub, tone, tuft, type RGB } from "./grounds/flora";
 import { buildPeople } from "./grounds/people";
@@ -49,9 +51,9 @@ type Wind = { value: number };
 type Shared = { time: Wind; shade: { value: THREE.Texture | null }; rect: { value: THREE.Vector4 }; macro: { value: THREE.Texture | null }; painted: Wind };
 /** Teach a standard material the three things the grounds need: painted shade looked
     up along the sun's ray, air moving through leaves, and crowns shaded as soft volumes. */
-function outdoor<M extends THREE.Material>(material: M, shared: Shared, options: { shade?: boolean; wind?: boolean; soft?: boolean; macro?: boolean; fill?: number }) {
+function outdoor<M extends THREE.Material>(material: M, shared: Shared, options: { shade?: boolean; wind?: boolean; soft?: boolean; macro?: boolean; fill?: number; planar?: { map: THREE.Texture; metres: number; strength: number; mean: number }; house?: boolean; turf?: boolean }) {
   const fill = options.fill ?? 1;
-  const key = "grounds:" + (options.shade ? "s" : "") + (options.wind ? "w" : "") + (options.soft ? "f" : "") + (options.macro ? "m" : "") + fill;
+  const key = "grounds:" + (options.shade ? "s" : "") + (options.wind ? "w" : "") + (options.soft ? "f" : "") + (options.macro ? "m" : "") + (options.house ? "h" : "") + (options.planar ? "p" + [options.planar.metres, options.planar.strength, options.planar.mean] : "") + fill;
   material.customProgramCacheKey = () => key;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = shared.time;
@@ -59,6 +61,7 @@ function outdoor<M extends THREE.Material>(material: M, shared: Shared, options:
     shader.uniforms.uShadeRect = shared.rect;
     shader.uniforms.uMacro = shared.macro;
     shader.uniforms.uPainted = shared.painted;
+    if (options.planar) shader.uniforms.uPlanar = { value: options.planar.map };
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vGroundsPos;\nuniform float uTime;\n" + (options.wind ? "attribute float aWind;\n" : ""))
       .replace(
@@ -76,8 +79,25 @@ function outdoor<M extends THREE.Material>(material: M, shared: Shared, options:
             : ""),
       )
       .replace("#include <project_vertex>", "#include <project_vertex>\nvGroundsPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
-    let fragment = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vGroundsPos;\nuniform float uTime;\nuniform float uPainted;\nuniform sampler2D uShade;\nuniform vec4 uShadeRect;\nuniform sampler2D uMacro;");
+    let fragment = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vGroundsPos;\nuniform float uTime;\nuniform float uPainted;\nuniform sampler2D uShade;\nuniform vec4 uShadeRect;\nuniform sampler2D uMacro;" + (options.house ? "\n// The model joins some indoor joinery to the outside: rooms keep their own light.\nfloat openAir(){ return max(step(7.9, abs(vGroundsPos.x)), max(step(3.02, vGroundsPos.z), step(vGroundsPos.z, -3.02))); }" : "\nfloat openAir(){ return 1.0; }"));
     let colour = "#include <map_fragment>\n";
+    // A blade is a photograph of light and dark; its colour is the lawn's.
+    if (options.turf) colour += "diffuseColor.rgb = vec3(0.13, 0.216, 0.05) * (0.45 + 2.6 * dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)));\n";
+    // A leaf card seen edge-on is a smear, not a spray: let it go.
+    if (options.soft && !options.turf) colour += "diffuseColor.a *= smoothstep(0.06, 0.34, abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))));\n";
+    // Surfaces modelled without texture coordinates take the photograph square-on, by
+    // whichever way each face of the house looks.
+    if (options.planar) {
+      const { metres, strength, mean } = options.planar;
+      fragment = fragment.replace("uniform float uTime;", "uniform float uTime;\nuniform sampler2D uPlanar;");
+      colour += `{
+  vec3 face = abs(normalize(cross(dFdx(vGroundsPos), dFdy(vGroundsPos))));
+  vec2 at = face.y > 0.8 ? vGroundsPos.xz : face.z > face.x ? vGroundsPos.xy : vGroundsPos.zy;
+  vec3 photo = texture2D(uPlanar, at / ${metres.toFixed(2)}).rgb / ${mean.toFixed(3)};
+  diffuseColor.rgb *= mix(vec3(1.0), photo, ${strength.toFixed(2)} * openAir());
+}
+`;
+    }
     if (options.macro)
       colour += `{
   vec3 m1 = texture2D(uMacro, vGroundsPos.xz / 43.0).rgb;
@@ -92,7 +112,7 @@ function outdoor<M extends THREE.Material>(material: M, shared: Shared, options:
       colour += `{
   vec2 sp = vGroundsPos.xz + vec2(${SHADE.x.toFixed(4)}, ${SHADE.z.toFixed(4)}) * max(vGroundsPos.y, 0.0);
   sp += 0.03 * vec2(sin(uTime * 1.1 + sp.x * 1.9 + sp.y * 0.7), cos(uTime * 0.87 + sp.y * 2.3 + sp.x * 0.5));
-  float sh = texture2D(uShade, (sp - uShadeRect.xy) * uShadeRect.zw).r * uPainted;
+  float sh = texture2D(uShade, (sp - uShadeRect.xy) * uShadeRect.zw).r * uPainted * openAir();
   diffuseColor.rgb *= mix(vec3(1.0), vec3(0.3, 0.37, 0.52), sh);
 }
 `;
@@ -100,7 +120,7 @@ function outdoor<M extends THREE.Material>(material: M, shared: Shared, options:
     // The open sky: the house's lights are set for its rooms, so the cool light that
     // fills shadows out of doors is painted in here instead of adding a lamp.
     if (!options.soft)
-      fragment = fragment.replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\nreflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.2, 0.235, 0.3) * " + fill.toFixed(2) + ";");
+      fragment = fragment.replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\nreflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.2, 0.235, 0.3) * openAir() * " + fill.toFixed(2) + ";");
     if (options.soft)
       fragment = fragment
         // Leaf cards are seen from both sides but lit as parts of one rounded crown.
@@ -122,6 +142,17 @@ reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.2, 0.235, 0.3) * ${f
   return material;
 }
 
+/** Blades take the lawn's own light, shade and drifts of colour, then their places. */
+function outdoorTurf(turf: Turf, shared: Shared) {
+  outdoor(turf.material, shared, { shade: true, soft: true, macro: true, turf: true, fill: 1 });
+  const lit = turf.material.onBeforeCompile;
+  turf.material.customProgramCacheKey = () => "grounds:turf";
+  turf.material.onBeforeCompile = (shader, renderer) => {
+    lit.call(turf.material, shader, renderer);
+    turf.place(shader);
+  };
+}
+
 /** Leaves must stay out of the house: its rooms are drawn at the same time. */
 function keepOut(x: number, y: number, z: number, pad: number) {
   if (y < 10.2 && Math.abs(x) < 8.8 + pad && z > -3.7 - pad && z < 3.8 + pad) return true;
@@ -136,8 +167,10 @@ export function buildGrounds(options: {
   scene: THREE.Scene;
   /** The packed exterior and hall, for adjusting the lawn it already carries. */
   shell: THREE.Object3D;
+  scans?: Scans | null;
+  renderer?: THREE.WebGLRenderer;
 }): Grounds {
-  const { tier, reduced, shell } = options;
+  const { tier, reduced, shell, scans = null, renderer } = options;
   const high = tier === "high";
   const root = new THREE.Group();
   root.name = "Grounds";
@@ -164,26 +197,55 @@ export function buildGrounds(options: {
   // sun ray. Clone only exterior joinery materials: indoor plaster stays untouched.
   const facade: {mesh: THREE.Mesh; original: THREE.Material | THREE.Material[]}[] = [];
   const facadeFinishes = new Map<THREE.Material, THREE.Material>();
+  const facadeOf = /Survey(?!.*glaz)|Corner[_ ]?boards|Eaves|Roof|Chimney|foundation|Post|Gable|Shutters/i;
   shell.traverse((o) => {
-    if (!(o instanceof THREE.Mesh) || !/Survey[_ ]?(south|weatherboard|wall[_ ]?over|window[_ ]?apron)|Corner[_ ]?boards|Eaves/i.test(o.name)) return;
+    if (!(o instanceof THREE.Mesh) || !(scans ? facadeOf : /Survey[_ ]?(south|weatherboard|wall[_ ]?over|window[_ ]?apron)|Corner[_ ]?boards|Eaves/i).test(o.name)) return;
     facade.push({mesh:o,original:o.material});
     const shadeFinish = (m: THREE.Material) => {
       let copy = facadeFinishes.get(m);
-      if (!copy) { copy = outdoor(m.clone(), shared, {shade:true,fill:0}); facadeFinishes.set(m,copy); }
+      if (!copy) {
+        const planar = !scans ? undefined
+          : /brick/i.test(m.name) ? { map: scans.brick.map, metres: 1.4, strength: 1, mean: 0.24 }
+          : /shingle/i.test(m.name) ? { map: scans.bark.map, metres: 1.6, strength: 0.75, mean: 0.36 }
+          : /limestone/i.test(m.name) ? { map: scans.gravel.map, metres: 2.6, strength: 0.45, mean: 0.38 }
+          : { map: scans.plaster.map, metres: 1.7, strength: 0.55, mean: 0.6 };
+        copy = outdoor(m.clone(), shared, { shade: true, fill: scans ? 0.45 : 0, planar, house: !!scans });
+        facadeFinishes.set(m, copy);
+      }
       return copy;
     };
     o.material = Array.isArray(o.material) ? o.material.map(shadeFinish) : shadeFinish(o.material);
   });
-  const atlas = plantAtlas(1812, high ? 2048 : 1024);
+  // Old glass gives back the sky and the woods opposite.
+  let glassLight: THREE.WebGLRenderTarget | null = null;
+  if (scans && renderer) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    glassLight = pmrem.fromEquirectangular(scans.skyLight);
+    pmrem.dispose();
+    shell.traverse((o) => {
+      if (!(o instanceof THREE.Mesh) || Array.isArray(o.material) || !/exterior glazing|Sash reflections/i.test(o.material.name)) return;
+      facade.push({ mesh: o, original: o.material });
+      const glass = o.material.clone() as THREE.MeshStandardMaterial;
+      glass.color.set("#0b1113");
+      glass.roughness = 0.12;
+      glass.envMap = glassLight!.texture;
+      glass.envMapIntensity = 7;
+      facadeFinishes.set(o.material, glass);
+      o.material = glass;
+    });
+  }
+  const atlas = plantAtlas(1812, high ? 2048 : 1024, scans?.leaves);
   const textures: THREE.Texture[] = [atlas, shared.macro.value!];
   const keep = <T extends THREE.Texture>(t: T) => (textures.push(t), t);
+  // A photograph with its relief, or the painted surface.
+  const laid = (from: Surface | null, paint: () => THREE.Texture) => (from ? { map: keep(from.map), normalMap: keep(from.normal) } : { map: keep(paint()) });
   const leafy = (withShade: boolean) =>
-    outdoor(new THREE.MeshLambertMaterial({ map: atlas, vertexColors: true, alphaTest: 0.4, alphaToCoverage: true, side: THREE.DoubleSide }), shared, { wind: true, soft: true, shade: withShade });
+    outdoor(new THREE.MeshLambertMaterial({ map: atlas, vertexColors: true, alphaTest: scans ? 0.3 : 0.4, alphaToCoverage: true, side: THREE.DoubleSide }), shared, { wind: true, soft: true, shade: withShade });
   const materials = {
-    lawn: outdoor(new THREE.MeshStandardMaterial({ map: keep(lawnTexture(5)), vertexColors: true, roughness: 1 }), shared, { shade: true, macro: true }),
-    gravel: outdoor(new THREE.MeshStandardMaterial({ map: keep(gravelTexture(7)), roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), shared, { shade: true }),
-    brick: outdoor(new THREE.MeshStandardMaterial({ map: keep(brickTexture(9)), vertexColors: true, roughness: 0.92 }), shared, { shade: true }),
-    bark: outdoor(new THREE.MeshLambertMaterial({ map: keep(barkTexture(13)), vertexColors: true }), shared, { shade: true, fill: 1.3 }),
+    lawn: outdoor(new THREE.MeshStandardMaterial({ ...laid(scans && scaled(scans.lawn, 2, 3.1), () => lawnTexture(5)), vertexColors: true, roughness: 1 }), shared, { shade: true, macro: true }),
+    gravel: outdoor(new THREE.MeshStandardMaterial({ ...laid(scans && scaled(scans.gravel, 2, 1.7), () => gravelTexture(7)), roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), shared, { shade: true }),
+    brick: outdoor(new THREE.MeshStandardMaterial({ ...laid(scans && scaled(scans.brick, 1.4, 0.9), () => brickTexture(9)), vertexColors: true, roughness: 0.92 }), shared, { shade: true }),
+    bark: outdoor(new THREE.MeshLambertMaterial({ ...laid(scans && scaled(scans.bark, 1), () => barkTexture(13)), vertexColors: true }), shared, { shade: true, fill: 1.3 }),
     hedge: outdoor(new THREE.MeshLambertMaterial({ map: keep(hedgeTexture(17)), vertexColors: true }), shared, { shade: true, fill: 1.2 }),
     plain: outdoor(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 }), shared, { shade: true }),
     people: outdoor(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 }), shared, { shade: true }),
@@ -202,10 +264,16 @@ export function buildGrounds(options: {
   };
 
   // ── Sky ──
+  let photoSky: THREE.Texture | null = null;
+  if (scans) {
+    // Turned so that the photograph's sun stands where the scene's own sunlight comes from.
+    photoSky = scans.sky;
+    photoSky.offset.x = 0.6 - 0.4287;
+  }
   const dome = add(
     "sky",
     new THREE.SphereGeometry(40, 40, 14, -Math.PI / 2, Math.PI * 2, 0, Math.PI * 0.56),
-    new THREE.MeshBasicMaterial({ map: keep(skyTexture(3, high ? 2048 : 1024)), side: THREE.BackSide, depthTest: false, depthWrite: false, toneMapped: false, fog: false }),
+    new THREE.MeshBasicMaterial({ map: photoSky ?? keep(skyTexture(3, high ? 2048 : 1024)), side: THREE.BackSide, depthTest: false, depthWrite: false, toneMapped: false, fog: false }),
     -1000,
   );
   dome.frustumCulled = false;
@@ -400,8 +468,8 @@ export function buildGrounds(options: {
   const people = buildPeople(tier, reduced, shade.field(), keep(personShadeTexture()), materials.people);
   root.add(people.group);
 
-  // ── Far woods: two painted bands behind the real trees ──
-  {
+  // ── Far woods: two painted bands behind the real trees; the photographed sky has its own ──
+  if (!scans) {
     const m = new Mesher();
     const band = (radius: number, height: number, v0: number, v1: number, repeat: number, turn: number) => {
       const n = 64;
@@ -445,12 +513,15 @@ export function buildGrounds(options: {
   groundsObstacles.length = 0;
   groundsObstacles.push(...obstaclesFor(tier), ...people.obstacles);
 
+  const turf = scans && renderer ? raiseTurf({ atlas, scene: root, rect: SHADE_RECT, blocked: (x, z) => keepOut(x, 0, z, 0.1) }) : null;
+  if (turf) outdoorTurf(turf, shared);
+
   // Everything that stands in the sun. The house's envelope is included only out of
   // doors: indoors it would shut the low sun out of the library.
   const casters: THREE.Mesh[] = [];
   const receivers: THREE.Mesh[] = [];
   for (const o of root.children)
-    if (o instanceof THREE.Mesh && !/sky|far woods/.test(o.name)) {
+    if (o instanceof THREE.Mesh && o !== turf?.mesh && !/sky|far woods/.test(o.name)) {
       receivers.push(o);
       if (!/lawn|gravel/.test(o.name)) casters.push(o);
     }
@@ -471,10 +542,12 @@ export function buildGrounds(options: {
       materials.crowns.color.set(palette.foliage);
       materials.plants.color.set(palette.foliage);
       materials.lawn.color.set(palette.grass);
+      turf?.material.color.set(palette.grass);
       (dome.material as THREE.MeshBasicMaterial).color.set(palette.sky);
       wind = palette.wind;
     },
     update(dt, camera) {
+      turf?.follow(camera);
       if (reduced) return false;
       time += Math.min(dt, 0.1);
       shared.time.value = time * wind;
@@ -484,6 +557,7 @@ export function buildGrounds(options: {
     dispose() {
       facade.forEach(({mesh,original}) => {mesh.material=original;});
       facadeFinishes.forEach((material) => material.dispose());
+      glassLight?.dispose();
       replaced.forEach((o) => (o.visible = true));
       people.dispose();
       root.traverse((o) => {

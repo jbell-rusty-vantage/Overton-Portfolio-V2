@@ -316,7 +316,7 @@ function flowers(ctx: Ctx, s: number, rand: () => number, petals: string[], hear
 }
 /** The atlas as raw pixels. Transparent texels are given the average colour of their
     cell so filtering and mip-maps do not put a dark fringe round every leaf. */
-export function plantAtlas(seed: number, size: number) {
+export function plantAtlas(seed: number, size: number, photo: HTMLImageElement | null = null) {
   const rand = seeded(seed);
   const s = size / 4;
   const [, ctx] = canvas(size, size);
@@ -446,6 +446,12 @@ export function plantAtlas(seed: number, size: number) {
       }
     }
   });
+  if (photo)
+    for (const name of ["broadA", "broadB", "magnolia", "fine", "palmate", "grass", "meadow"] as Cell[]) {
+      const [cx, cy] = CELL[name], from = photo.width / 4;
+      ctx.clearRect(cx * s, cy * s, s, s);
+      ctx.drawImage(photo, cx * from, cy * from, from, from, cx * s, cy * s, s, s);
+    }
   const image = ctx.getImageData(0, 0, size, size);
   const d = image.data;
   for (let cy = 0; cy < 4; cy++)

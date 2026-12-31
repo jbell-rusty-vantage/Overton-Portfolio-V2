@@ -21,6 +21,7 @@ import {
   timber,
 } from "./kit";
 import type { Kit } from "./props";
+import { scaled, type Scans, type Surface } from "./scans";
 
 export const ROOM = {
   floor: 0.53,
@@ -66,7 +67,7 @@ type Piece = keyof typeof KIT_PIECES;
 type Supplied = Record<Piece, boolean>;
 
 export type Finishes = ReturnType<typeof finishes>;
-export function finishes(tier: Tier) {
+export function finishes(tier: Tier, scans: Scans | null = null) {
   const size = tier === "high" ? 1024 : 512;
   const named = <T extends THREE.Material>(name: string, m: T) => {
     m.name = name;
@@ -75,7 +76,7 @@ export function finishes(tier: Tier) {
   const floor = timber("#8a6238", 11, size, { planks: 10, contrast: 1.15 });
   const walnut = timber("#6b4428", 23, 512, { contrast: 0.9 });
   const walnutDark = timber("#452a18", 29, 512, { contrast: 0.8 });
-  return {
+  const painted = {
     floor: named(
       "Ash boards",
       standard({ map: floor, roughness: 0.58, bump: 0.6, env: 0.5 }),
@@ -182,6 +183,26 @@ export function finishes(tier: Tier) {
         ),
     ),
   };
+  if (scans) {
+    // The photograph takes the place of the painted map; colour, sheen and name stay.
+    const lay = (m: THREE.MeshStandardMaterial, from: Surface, color: string, roughness: number, relief: number) => {
+      m.map = from.map;
+      m.normalMap = from.normal;
+      m.normalScale.setScalar(relief);
+      m.bumpMap = null;
+      m.color.set(color);
+      m.roughness = roughness;
+    };
+    lay(painted.floor, scaled(scans.boards, 2, 1.5), "#d2c0aa", 0.46, 0.9);
+    lay(painted.plaster, scaled(scans.plaster, 2, 2.2), "#ddcfae", 0.94, 0.8);
+    lay(painted.ceiling, scaled(scans.plaster, 2, 2.4), "#ece4d2", 0.96, 0.6);
+    const grain = scaled(scans.walnut, 1, 0.7);
+    lay(painted.walnut, grain, "#a87650", 0.4, 0.8);
+    lay(painted.walnutDark, grain, "#74492c", 0.46, 0.8);
+    lay(painted.brick, scaled(scans.brick, 1.4, 0.9), "#4a4038", 1, 1.4);
+    lay(painted.stone, scaled(scans.plaster, 1.1), "#99938a", 0.8, 1.6);
+  }
+  return painted;
 }
 
 type Wall = { axis: "x" | "z"; at: number; dir: 1 | -1 };
@@ -635,8 +656,8 @@ function lawBooks(f: Finishes, rows: { y: number; z0: number; z1: number }[], sk
 }
 
 export type Flame = { at: THREE.Vector3; scale: number };
-export function buildLibrary(tier: Tier, kit: Kit | null = null) {
-  const f = finishes(tier);
+export function buildLibrary(tier: Tier, kit: Kit | null = null, scans: Scans | null = null) {
+  const f = finishes(tier, scans);
   const supplied = Object.fromEntries(
     (Object.keys(KIT_PIECES) as Piece[]).map((piece) => [
       piece,
@@ -901,7 +922,8 @@ export function sky() {
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-export function dressShell(shell: THREE.Object3D, f: Finishes) {
+export function dressShell(shell: THREE.Object3D, f: Finishes, scans: Scans | null = null) {
+  const boards = scans && scaled(scans.boards, 2);
   const hallBoards = timber("#8a6238", 61, 512, { planks: 8, contrast: 1.1 });
   shell.traverse((o) => {
     const mesh = o as THREE.Mesh;
@@ -913,7 +935,7 @@ export function dressShell(shell: THREE.Object3D, f: Finishes) {
     mesh.castShadow = /stair|baluster|newel|handrail|Map table|door|Walnut/i.test(name + mesh.name);
     if (/Walnut/.test(name)) {
       m.map = f.walnut.map;
-      m.color.set("#ffffff");
+      m.color.set(scans ? "#8f5f3e" : "#ffffff");
       m.roughness = 0.5;
     } else if (/Limewashed plaster|Lime plaster/.test(name)) {
       m.map = (f.plaster as THREE.MeshStandardMaterial).map;
@@ -931,6 +953,17 @@ export function dressShell(shell: THREE.Object3D, f: Finishes) {
       hallBoards.repeat.set(6.15 / 1.3, 3.27 / 1.3);
       m.color.set("#ffffff");
       m.roughness = 0.6;
+      if (boards) {
+        for (const t of [boards.map, boards.normal]) {
+          t.center.set(0.5, 0.5);
+          t.rotation = Math.PI / 2;
+          t.repeat.set(6.15 / 2, 3.27 / 2);
+        }
+        m.map = boards.map;
+        m.normalMap = boards.normal;
+        m.color.set("#d2c0aa");
+        m.roughness = 0.5;
+      }
     } else if (/Survey base/.test(name)) {
       m.map = lawn();
       m.color.set("#ffffff");

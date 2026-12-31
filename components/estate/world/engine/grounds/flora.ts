@@ -168,7 +168,7 @@ type Out = { bark: Mesher; leaves: Mesher; shade: ShadePainter | null; keepOut: 
 type Palette = { bark: RGB; leaf: RGB; turn: RGB[]; turning: number; cell: Cell[]; gain: number };
 const G = 1.75; // The atlas is painted mid-grey; this brings a leaf colour back to itself.
 const palettes: Record<Tree["kind"], Palette> = {
-  magnolia: { bark: tone("#a8a296"), leaf: tone("#27421f", G), turn: [tone("#3a5a26", G)], turning: 0.25, cell: ["magnolia"], gain: 1 },
+  magnolia: { bark: tone("#a8a296"), leaf: tone("#2f4e26", G), turn: [tone("#46682f", G)], turning: 0.25, cell: ["magnolia"], gain: 1 },
   oak: { bark: tone("#8a7c6c"), leaf: tone("#4f6a26", G), turn: [tone("#8a6a2c", G), tone("#9a5a2a", G)], turning: 0.45, cell: ["broadA", "broadB"], gain: 1 },
   hackberry: { bark: tone("#aaa496"), leaf: tone("#6c8228", G), turn: [tone("#c2a02c", G), tone("#d8b83a", G)], turning: 0.62, cell: ["broadA", "broadB"], gain: 1 },
   maple: { bark: tone("#978a7a"), leaf: tone("#8a8a2a", G), turn: [tone("#d27a22", G), tone("#bf4a24", G), tone("#d8a02c", G)], turning: 0.8, cell: ["palmate", "broadB"], gain: 1 },
