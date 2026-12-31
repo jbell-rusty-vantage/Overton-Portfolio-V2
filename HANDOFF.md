@@ -12,9 +12,15 @@ Checks recorded on this branch after the code cleanup:
 - Passed: production build (`build:local`). Browser suite without `visitor.spec.ts`: 44 of 45 in one run; the mouse-look test failed once and was then repeated on its own.
 - Not recorded here: asset inventory (needs ffprobe, which GitHub's checks install), `visitor.spec.ts` after the cleanup, physical phones. [Known browser test behavior](knowledge/testing-and-performance.md) lists tests that also fail on the earlier main.
 
-Known limits: phones use painted surfaces; the people are hidden behind one setting; the magnolias are weak; flower heads are drawn. The sky, leaves and entrance pictures show other places or are generated, so they are scenery, not historical evidence.
+Known limits: phones use painted surfaces on the live site; the people are hidden behind one setting; the magnolias are weak; flower heads are drawn. The sky, leaves and entrance pictures show other places or are generated, so they are scenery, not historical evidence.
 
 Do not run the image jobs (`pack-scans`, `pack-posters`) without the owner's agreement; see the memory rule in [authoring tools](knowledge/authoring-tools.md).
+
+## Realistic look on phones: on a branch, not live
+
+Branch `claude/travellers-rest-phones`. Phones load a small set of the photographs (about 0.7 MB) with real outdoor shadows, and keep the painted scene when they are weak or on a slow connection. See [realistic tier](knowledge/travellers-rest-realism.md).
+
+Passed on this branch: typecheck, lint, 82 domain tests, docs check, 15 docs tests, and ten browser tests that cover phones, the house visit and the folio. Not done: a physical phone. Do not merge until the owner has tried it on one and approves; pushing main publishes the site.
 
 ## Previous release
 

@@ -7,8 +7,9 @@
    assets/travellers-rest/grounds/README.md. The plan (positions, the walking contract)
    is in grounds/plan.ts; surfaces, flora, made things and people are beside it. The whole
    of the outdoors is about twenty draw calls: everything static is merged by material and
-   the people are one skinned mesh. Shade is painted on the ground; on the detailed tier
-   `castShadows` replaces it with real shadows while the visitor is out of doors. When
+   the people are one skinned mesh. Shade is painted on the ground; on the detailed
+   tier, and with photographed surfaces, `castShadows` replaces it with real shadows while
+   the visitor is out of doors. When
    photographed surfaces (scans.ts) have loaded they take the place of the painted ones. */
 import * as THREE from "three";
 import type { EnvironmentPalette } from "./environment";
@@ -293,7 +294,7 @@ export function buildGrounds(options: {
   const textures: THREE.Texture[] = [atlas, shared.macro.value!];
   const keep = <T extends THREE.Texture>(t: T) => (textures.push(t), t);
   // A photograph with its relief, or the painted surface.
-  const photographed = (from: Surface) => ({ map: keep(from.map), normalMap: keep(from.normal) });
+  const photographed = (from: Surface) => ({ map: keep(from.map), ...(from.normal && { normalMap: keep(from.normal) }) });
   const laid = (from: Surface | null, paint: () => THREE.Texture) => (from ? photographed(from) : { map: keep(paint()) });
   const leafy = (withShade: boolean) =>
     outdoor(new THREE.MeshLambertMaterial({ map: atlas, vertexColors: true, alphaTest: scans ? 0.3 : 0.4, alphaToCoverage: true, side: THREE.DoubleSide }), shared, { wind: true, soft: true, shade: withShade, fill: scans ? 1.7 : 1 });
@@ -582,7 +583,7 @@ export function buildGrounds(options: {
   groundsObstacles.length = 0;
   groundsObstacles.push(...obstaclesFor(tier), ...(people?.obstacles ?? []));
 
-  const turf = scans && renderer ? raiseTurf({ atlas, scene: root, rect: SHADE_RECT, blocked: (x, z) => keepOut(x, 0, z, 0.1) }) : null;
+  const turf = scans && renderer ? raiseTurf({ tier, atlas, scene: root, rect: SHADE_RECT, blocked: (x, z) => keepOut(x, 0, z, 0.1) }) : null;
   if (turf) outdoorTurf(turf, shared);
 
   // Everything that stands in the sun. The house's envelope is included only out of

@@ -49,7 +49,7 @@ Under reduced motion everyone holds still, the leaves do not move and nothing is
 ## How it is drawn
 
 - About twenty draw calls. Everything static is merged by material: one mesh of bark, two of leaf cards, one of garden plants, one of hedges and shrubs, one of painted joinery, one each of lawn, gravel and brick. Photographed grounds add garden soil and a patch of grass that follows the visitor. The people, when shown, are a single skinned mesh.
-- Shade is painted first. Every leaf cluster, trunk, hedge, fence and standing figure stamps its shadow into one texture along the sun's direction, and the ground, gravel, hedges, fences and people look that texture up along the same ray. No lights were added. On the detailed tier the sun's own shadow map takes over while the visitor is out of doors, and the painted shade is switched off; the compact tier always uses painted shade.
+- Shade is painted first. Every leaf cluster, trunk, hedge, fence and standing figure stamps its shadow into one texture along the sun's direction, and the ground, gravel, hedges, fences and people look that texture up along the same ray. No lights were added. On the detailed tier, and on phones that use the photographed surfaces, the sun's own shadow map takes over while the visitor is out of doors, and the painted shade is switched off. Phones that fall back to painted surfaces keep painted shade.
 - Leaves, grasses and flowers move in the vertex shader; dapples stir by a few centimetres.
 - Painted textures are generated at start-up from fixed seeds. Photographed ones are in `public/travellers-rest/scans`.
 

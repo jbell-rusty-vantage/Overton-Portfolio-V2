@@ -20,7 +20,7 @@ import { prepareScene } from "./readiness";
 import { Environment, type EnvironmentState } from "./environment";
 import { Artifact3D, type View } from "./artifact";
 import { Lens } from "./lens";
-import { loadScans } from "./scans";
+import { canCarryScans, loadScans } from "./scans";
 import { Portrait } from "./portrait";
 import { buildGrounds, type Grounds } from "./grounds";
 import { ROOM, buildLibrary, dressShell, sky, type Finishes } from "./room";
@@ -173,6 +173,8 @@ export class Engine {
   private sun: THREE.DirectionalLight | null = null;
   private lens: Lens | null = null;
   private outdoors: boolean | null = null;
+  /** Out of doors the sun casts real shadows wherever the photographed grounds are used. */
+  private realShadows = false;
   private atmosphere: Environment;
   private atmosphereDucked = false;
   private grounds: Grounds | null = null;
@@ -293,7 +295,7 @@ export class Engine {
   /** The sun has one shadow map. Indoors it covers the library closely; out of doors it
       is framed on the house and the near trees, whose shadows are then really cast. */
   private frameSun(outside: boolean) {
-    if (!this.sun || this.o.tier !== "high" || this.outdoors === outside) return;
+    if (!this.sun || !this.realShadows || this.outdoors === outside) return;
     this.outdoors = outside;
     const { sun } = this;
     const { target, distance, camera, normalBias } = outside ? SUN_FRAMES.grounds : SUN_FRAMES.library;
@@ -318,7 +320,7 @@ export class Engine {
         if (this.disposed) return null;
         return kit;
       });
-      const scansLoading = o.tier === "high" ? loadScans(this.resources) : Promise.resolve(null);
+      const scansLoading = o.tier === "high" || canCarryScans(this.renderer) ? loadScans(this.resources, o.tier) : Promise.resolve(null);
       const gltf = await loader.loadAsync(o.scene, (e) => {
         if (e.lengthComputable && e.total) o.events.progress(Math.round((92 * e.loaded) / e.total));
       });
@@ -332,6 +334,8 @@ export class Engine {
       const scans = await scansLoading;
       if (this.disposed) return;
       o.canvas.setAttribute("data-surfaces", scans ? "photographed" : "painted");
+      this.realShadows = o.tier === "high" || !!scans;
+      if (o.tier === "low" && scans) this.sun?.shadow.mapSize.set(2048, 2048);
       const library = buildLibrary(o.tier, kit, scans);
       o.canvas.setAttribute("data-kit", library.kit.length ? "blender" : "code");
       dressShell(gltf.scene, library.finishes, scans);

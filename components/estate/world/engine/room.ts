@@ -187,7 +187,7 @@ export function finishes(tier: Tier, scans: Scans | null = null) {
     // The photograph takes the place of the painted map; colour, sheen and name stay.
     const lay = (m: THREE.MeshStandardMaterial, from: Surface, color: string, roughness: number, relief: number, metres: number) => {
       m.map = from.map;
-      m.normalMap = from.normal;
+      if (from.normal) m.normalMap = from.normal;
       m.normalScale.setScalar(relief);
       m.bumpMap = null;
       m.color.set(color);
@@ -956,12 +956,13 @@ export function dressShell(shell: THREE.Object3D, f: Finishes, scans: Scans | nu
       m.roughness = 0.6;
       if (boards) {
         for (const t of [boards.map, boards.normal]) {
+          if (!t) continue;
           t.center.set(0.5, 0.5);
           t.rotation = Math.PI / 2;
           t.repeat.set(6.15 / 2, 3.27 / 2);
         }
         m.map = boards.map;
-        m.normalMap = boards.normal;
+        if (boards.normal) m.normalMap = boards.normal;
         m.color.set("#d2c0aa");
         m.roughness = 0.5;
       }

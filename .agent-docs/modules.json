@@ -308,6 +308,7 @@
         "scripts/immutable-blob.mjs",
         "scripts/pack-kit.mjs",
         "scripts/pack-scans.mjs",
+        "scripts/pack-scans-small.mjs",
         "scripts/pack-posters.mjs"
       ],
       "tests": [

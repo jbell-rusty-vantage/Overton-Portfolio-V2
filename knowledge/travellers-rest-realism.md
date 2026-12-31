@@ -1,26 +1,38 @@
 ---
 type: "Architecture Concept"
 title: "Realistic Travellers Rest tier"
-description: "How the wide-screen scene gets its photographed surfaces, real outdoor shadows and lens finish, and how each falls back to the painted scene. Covers where each part lives, the people setting, viewing it locally without a database, and known limits."
+description: "How the scene gets its photographed surfaces, real outdoor shadows and lens finish on wide screens and phones, and how each falls back to the painted scene. Covers where each part lives, the people setting, viewing it locally without a database, and known limits."
 tags: ["realism", "shadows", "photographed-surfaces", "people", "world"]
 aliases: ["photographed surfaces", "painted fallback", "lens bloom vignette", "show people on the grounds", "sun shadow map", "world lab"]
 owner: "estate-engine"
 implementation_status: "implemented"
-validation_status: "source-inspected; no automated test covers the look or the fallbacks"
-sources: [{"id": "implementation", "resource": "../components/estate/world/engine/scans.ts", "title": "Photographed surfaces and their fallback"}, {"id": "lens", "resource": "../components/estate/world/engine/lens.ts", "title": "Lens finish"}, {"id": "grounds", "resource": "../components/estate/world/engine/grounds.ts", "title": "Grounds in both forms"}, {"id": "proof", "resource": "../tests/readiness.test.ts", "title": "Shared scene readiness and cleanup checks"}]
+validation_status: "source-inspected; a unit test covers which phones take photographs; no automated test covers the look"
+sources: [{"id": "implementation", "resource": "../components/estate/world/engine/scans.ts", "title": "Photographed surfaces and their fallback"}, {"id": "lens", "resource": "../components/estate/world/engine/lens.ts", "title": "Lens finish"}, {"id": "grounds", "resource": "../components/estate/world/engine/grounds.ts", "title": "Grounds in both forms"}, {"id": "phone-proof", "resource": "../tests/world-environment.test.ts", "title": "Which phones take photographs"}, {"id": "proof", "resource": "../tests/readiness.test.ts", "title": "Shared scene readiness and cleanup checks"}]
 ---
 
 # Realistic Travellers Rest tier
 
-Wide screens get the `high` tier; narrow screens (phones) get `low`, which is always the painted scene. Everything below applies to `high` only. The canvas carries attributes that say what is in use.
+Wide screens get the `high` tier; narrow screens (phones) get `low`. Both use the photographs. The canvas carries attributes that say what is in use.
+
+## Phones
+
+`low` differs from `high` in these ways:
+
+- It loads the small set in `public/travellers-rest/scans/small` (about 0.7 MB, no relief maps).
+- `canCarryScans()` in scans.ts keeps the painted scene when the browser reports under 4 GB of memory, a 2G or 3G connection or data saving, or when textures cannot reach 4096 pixels. Safari reports neither memory nor connection, so iPhones are taken to be able.
+- The outdoor shadow map is 2048 pixels, half the width of the wide-screen one. There is no lens.
+- The plot of standing grass is 9 m wide, not 19 m.
+- A slow phone lowers its own resolution, as before.
+
+Add `?surfaces=painted` to an address to see the fallback on any phone.
 
 ## Parts and fallbacks
 
 | Part | Where | Falls back when |
 |---|---|---|
 | Photographed surfaces, sky, leaves | [scans.ts](../components/estate/world/engine/scans.ts), files in `public/travellers-rest/scans` | Any file fails to load: the whole set is dropped and painted surfaces are used. `data-surfaces` is `photographed` or `painted`. |
-| Contact shading, bloom, vignette | [lens.ts](../components/estate/world/engine/lens.ts) | The renderer is slow: `dropLens()` in the engine turns it off for the visit and sets `data-lens="off"`. |
-| Sun shadows | `SUN_FRAMES` and `frameSun()` in [engine.ts](../components/estate/world/engine/engine.ts), `castShadows()` in [grounds.ts](../components/estate/world/engine/grounds.ts) | Indoors, the ground uses painted shade. |
+| Contact shading, bloom, vignette (`high` only) | [lens.ts](../components/estate/world/engine/lens.ts) | The renderer is slow: `dropLens()` in the engine turns it off for the visit and sets `data-lens="off"`. |
+| Sun shadows | `SUN_FRAMES` and `frameSun()` in [engine.ts](../components/estate/world/engine/engine.ts), `castShadows()` in [grounds.ts](../components/estate/world/engine/grounds.ts) | Indoors, or when a phone uses painted surfaces: the ground uses painted shade. |
 
 The lens marks its render target as an XR target on purpose. Three.js then tone-maps materials exactly as it does on the canvas, so held paper matches the DOM page laid over it. It has nothing to do with a headset; do not remove it.
 
@@ -52,7 +64,7 @@ Run `node scripts/test-browser-server.mjs`. It builds a throwaway database and s
 
 ## Known limits
 
-- Phones use painted surfaces.
+- The phone version has been run in an emulated phone on a computer, not measured on a physical one.
 - The people are hidden because the figures do not match the photographed surroundings.
 - The magnolias are still weak. Flower heads and tall grass blades are drawn, not photographed.
 - The sky, leaves and surfaces were photographed elsewhere, and two entrance pictures are generated. They are scenery, not [historical evidence](historical-evidence.md).

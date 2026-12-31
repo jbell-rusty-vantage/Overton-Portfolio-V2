@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import * as THREE from "three";
 import { readFile } from "node:fs/promises";
 import { Controller } from "../components/estate/world/engine/controller";
+import { canCarryScans } from "../components/estate/world/engine/scans";
 import { DEFAULT_ENVIRONMENT, Environment, environmentPalette, environmentState } from "../components/estate/world/engine/environment";
 
 test("environment input keeps valid preferences and rejects unsupported values", () => {
@@ -108,4 +109,30 @@ test("manual stair movement stays within the corridor and landing guards",()=>{
   const d=Math.hypot(goal.x-p.x,goal.z-p.z);p=stair.move(p,(goal.x-p.x)*Math.min(.04,d)/d,(goal.z-p.z)*Math.min(.04,d)/d)!;
  }
  p=stair.move(p,0,.08)??{x:p.x,z:p.z+.08};assert.equal(stair.level,"ground");assert.ok(p.z>=.48);
+});
+
+test("weak phones, slow or saving connections and old graphics keep the painted scene", () => {
+  const renderer=(maxTextureSize=8192)=>({capabilities:{maxTextureSize}}) as THREE.WebGLRenderer;
+  const saved={navigator:Object.getOwnPropertyDescriptor(globalThis,"navigator"),location:Object.getOwnPropertyDescriptor(globalThis,"location")};
+  const phone=(navigator:object,search="")=>{
+    Object.defineProperty(globalThis,"navigator",{value:navigator,configurable:true});
+    Object.defineProperty(globalThis,"location",{value:{search},configurable:true});
+  };
+  try {
+    phone({});
+    assert.equal(canCarryScans(renderer()),true,"a browser that reports nothing is taken to be able");
+    assert.equal(canCarryScans(renderer(2048)),false);
+    phone({deviceMemory:8,connection:{effectiveType:"4g",saveData:false}});
+    assert.equal(canCarryScans(renderer()),true);
+    for (const weak of [{deviceMemory:2},{connection:{effectiveType:"3g"}},{connection:{effectiveType:"slow-2g"}},{connection:{effectiveType:"4g",saveData:true}}]) {
+      phone(weak);
+      assert.equal(canCarryScans(renderer()),false,JSON.stringify(weak));
+    }
+    phone({},"?surfaces=painted");
+    assert.equal(canCarryScans(renderer()),false);
+  } finally {
+    for (const [name,was] of Object.entries(saved)) {
+      if (was) Object.defineProperty(globalThis,name,was); else Reflect.deleteProperty(globalThis,name);
+    }
+  }
 });

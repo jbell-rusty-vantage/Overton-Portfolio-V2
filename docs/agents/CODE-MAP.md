@@ -289,7 +289,7 @@ Viewing folio and soccer collection
 
 Immutable media and delivery inventory; Artwork and scene authoring tools
 
-**Enter:** [`scripts/immutable-blob.mjs`](../../scripts/immutable-blob.mjs), [`scripts/pack-kit.mjs`](../../scripts/pack-kit.mjs), [`scripts/pack-scans.mjs`](../../scripts/pack-scans.mjs), [`scripts/pack-posters.mjs`](../../scripts/pack-posters.mjs)
+**Enter:** [`scripts/immutable-blob.mjs`](../../scripts/immutable-blob.mjs), [`scripts/pack-kit.mjs`](../../scripts/pack-kit.mjs), [`scripts/pack-scans.mjs`](../../scripts/pack-scans.mjs), [`scripts/pack-scans-small.mjs`](../../scripts/pack-scans-small.mjs), [`scripts/pack-posters.mjs`](../../scripts/pack-posters.mjs)
 **Interface:** Immutable media and delivery inventory, Artwork and scene authoring tools
 **Package:** not a standalone package
 **Export subpaths:** none declared. Declared metadata; build outputs are not read.

@@ -20,8 +20,10 @@ the sources are recorded here so they can be found again.
 The photographs show other places. They are scenery, not evidence of what grows or stood
 at Travellers Rest.
 
-They are loaded by [scans.ts](../../../components/estate/world/engine/scans.ts) on wide screens only. If any
-file fails to load, the painted surfaces are used instead.
+They are loaded by [scans.ts](../../../components/estate/world/engine/scans.ts). Wide screens take the
+full set, about 5 MB. Phones take `small/`, about 0.7 MB: the same pictures reduced, without relief.
+Weak phones, phones on slow or data-saving connections, and any visit where a file fails to load use
+the painted surfaces instead.
 
 ## Rebuild
 
@@ -32,5 +34,8 @@ file fails to load, the painted surfaces are used instead.
 - `autumn_park.jpg`, 8192 pixels wide
 - `island_tree_01_leaves`, `shrub_04` and `grass_medium_01`, each as `_diff_1k.png` and `_alpha_1k.png`
 
-This job once used up all of the computer's memory. Ask the owner first, close other programs, and keep
+After a rebuild, run `node scripts/pack-scans-small.mjs`. It makes `small/` from the delivered files in a
+few seconds, needs no originals and is light on memory.
+
+`pack-scans.mjs` once used up all of the computer's memory. Ask the owner first, close other programs, and keep
 the guard that stops it below 2 GB free.

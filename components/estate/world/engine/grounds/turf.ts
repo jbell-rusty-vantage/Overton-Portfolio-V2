@@ -3,12 +3,12 @@
    ahead and the lawn seems to be planted everywhere. Farther off the photographed lawn
    carries on alone. */
 import * as THREE from "three";
-import { seeded } from "../kit";
+import { seeded, type Tier } from "../kit";
 import { CELL } from "./surfaces";
 import { DRIVE, OUTBUILDINGS, beds, gravel, hedges } from "./plan";
 
-const PLOT = 19;
-const COUNT = 15000;
+/** How wide the planted plot is, in metres, and how many tufts stand in it. */
+const PLOTS = { high: { plot: 19, count: 15000 }, low: { plot: 9, count: 4200 } };
 
 /** Where grass grows: white on the plan, black on gravel, beds, hedges and floors. */
 function lawnMask(rect: { x0: number; z0: number; size: number }, blocked: (x: number, z: number) => boolean) {
@@ -49,11 +49,13 @@ export type Turf = {
   place(shader: Shader): void;
 };
 export function raiseTurf(o: {
+  tier: Tier;
   atlas: THREE.Texture;
   scene: THREE.Object3D;
   rect: { x0: number; z0: number; size: number };
   blocked: (x: number, z: number) => boolean;
 }): Turf {
+  const { plot, count } = PLOTS[o.tier];
   const rand = seeded(1789);
   const g = new THREE.InstancedBufferGeometry();
   const [cx, cy] = CELL.grass,
@@ -85,10 +87,10 @@ export function raiseTurf(o: {
   );
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
-  const spots = new Float32Array(COUNT * 4);
-  for (let i = 0; i < COUNT; i++) spots.set([rand() * PLOT, rand() * PLOT, rand() * Math.PI, 0.6 + rand() * 0.6], i * 4);
+  const spots = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) spots.set([rand() * plot, rand() * plot, rand() * Math.PI, 0.6 + rand() * 0.6], i * 4);
   g.setAttribute("aSpot", new THREE.InstancedBufferAttribute(spots, 4));
-  g.instanceCount = COUNT;
+  g.instanceCount = count;
   const material = new THREE.MeshLambertMaterial({ map: o.atlas, alphaTest: 0.3, alphaToCoverage: true, side: THREE.DoubleSide });
   const eye = { value: new THREE.Vector3() };
   const mask = lawnMask(o.rect, o.blocked);
@@ -119,10 +121,10 @@ export function raiseTurf(o: {
           "#include <begin_vertex>",
           `#include <begin_vertex>
 {
-  vec2 spot = uEye.xz + mod(aSpot.xy - uEye.xz, ${PLOT.toFixed(1)}) - ${(PLOT / 2).toFixed(1)};
+  vec2 spot = uEye.xz + mod(aSpot.xy - uEye.xz, ${plot.toFixed(1)}) - ${(plot / 2).toFixed(1)};
   float away = distance(spot, uEye.xz);
   float grows = texture2D(uLawn, (spot - uLawnRect.xy) * uLawnRect.zw).r;
-  float size = aSpot.w * step(0.6, grows) * (1.0 - smoothstep(5.0, 9.4, away));
+  float size = aSpot.w * step(0.6, grows) * (1.0 - smoothstep(${(plot * 0.263).toFixed(1)}, ${(plot / 2 - 0.1).toFixed(1)}, away));
   float c = cos(aSpot.z), s = sin(aSpot.z);
   vec3 blade = transformed * vec3(0.17, 0.085, 0.17) * size;
   float air = transformed.y * size * 0.014 * sin(uTime * 1.9 + spot.x * 1.3 + spot.y * 0.9);
