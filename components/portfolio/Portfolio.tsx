@@ -7,6 +7,8 @@ import { portfolioHref, portfolioSelection, projectPicture } from "@/lib/library
 import PortfolioArrival from "./PortfolioArrival";
 import "./portfolio.css";
 
+const abelonLabs = resume.profiles.find((profile) => profile.url.endsWith("/Abelon-Labs"))!.url;
+
 function Project({ volume, index, admin }: { volume: Volume; index: number; admin: ReadingScope }) {
   const picture = projectPicture(volume);
   const href = withinPreview(detailHref(volume), admin);
@@ -67,6 +69,6 @@ export default function Portfolio({ data, admin = false }: { data: Collection; a
         </div>
       </article>
     </main>
-    <footer className="pf-footer"><div><p className="pf-kicker">Let’s build something useful.</p><a href={`mailto:${resume.email}`}>{resume.email} ↗</a></div><nav aria-label="More about John"><Link href="/resume" prefetch={false}>Résumé</Link><a href="/john-overton-bell-resume.pdf" download>Download PDF</a><a href="/catalog">Text catalog</a></nav><p>John Overton Bell · The Library</p></footer>
+    <footer className="pf-footer"><div><p className="pf-kicker">Let’s build something useful.</p><a href={`mailto:${resume.email}`}>{resume.email} ↗</a></div><nav aria-label="More about John"><Link href="/resume" prefetch={false}>Résumé</Link><a href="/john-overton-bell-resume.pdf" download>Download PDF</a><a href="/catalog">Text catalog</a><a href={abelonLabs}>Abelon Labs on GitHub ↗</a></nav><p>John Overton Bell · The Library</p></footer>
   </div>;
 }

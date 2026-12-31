@@ -165,14 +165,14 @@
           {
             "component": "Prose",
             "props": {
-              "text": "Inspected local runtime: 809a0184bb7b. Recorded showcase source: mission-control-web at 307208d081ed; public/research/trudiagnostic/capture.json and run-configuration.json. The public GitHub revision observed November 13 was 882b77da06c5, so the repository link and local walkthrough do not represent identical snapshots."
+              "text": "Inspected local runtime: 809a0184bb7b. Recorded showcase source: mission-control-web at 307208d081ed; public/research/trudiagnostic/capture.json and run-configuration.json. This study documents that November 2026 build. Mission Control is now developed in Abelon Labs, whose code is newer than the walkthrough. Its guide lists what works, how each result was shown and what is not proven yet."
             }
           },
           {
             "component": "Link",
             "props": {
-              "url": "https://github.com/jbell-rusty-vantage/agentic-mission-control/commit/882b77da06c5b844145ace0f4fec032097dfe80c",
-              "text": "Inspect the observed public source revision"
+              "url": "https://github.com/jbell-rusty-vantage/Abelon-Labs/tree/main/platform/abelon-agent-platform/mission-control",
+              "text": "Mission Control in Abelon Labs"
             }
           }
         ]
@@ -319,14 +319,14 @@
           {
             "component": "Prose",
             "props": {
-              "text": "Local source inspected: b548468d741a. Implementation references: knowledge/verification-and-admission.md, knowledge/retrieval-and-evidence.md and the test files above. The remotely observed public revision was 0abcecf4da4d; the local test snapshot differs from that public source snapshot."
+              "text": "Local source inspected: b548468d741a. Implementation references: knowledge/verification-and-admission.md, knowledge/retrieval-and-evidence.md and the test files above. The commands and files above belong to that November 2026 build. Knowledge Services is now developed in Abelon Labs, starting from the PostgreSQL records for sources, claims, contrary evidence and withdrawals. That edition does not yet include the capture and verification services shown here."
             }
           },
           {
             "component": "Link",
             "props": {
-              "url": "https://github.com/jbell-rusty-vantage/agent-knowledge-services/commit/0abcecf4da4d5ea55762d669842c6aa3bc4a1775",
-              "text": "Inspect the observed public source revision"
+              "url": "https://github.com/jbell-rusty-vantage/Abelon-Labs/tree/main/platform/abelon-agent-platform/knowledge-services",
+              "text": "Knowledge Services in Abelon Labs"
             }
           }
         ]
@@ -473,21 +473,21 @@
           {
             "component": "Prose",
             "props": {
-              "text": "Local and remotely observed service revision match: ad84c4f81784. Run pnpm test for the unit suite. The disposable integration driver is scripts/lab/prove-surfaces.ts; it requires the documented lab API and Supabase target. Do not point the fixture at a production database."
+              "text": "Service revision inspected: ad84c4f81784. The lab journey above ran on that November 2026 build, using its scripts/lab/prove-surfaces.ts driver. The AI Engineer platform is now developed in Abelon Labs, which holds the course web app, the database contract and reference API, MCP and CLI clients."
             }
           },
           {
             "component": "Link",
             "props": {
-              "url": "https://github.com/jbell-rusty-vantage/ai-engineer-services/blob/ad84c4f817844b7c3d3625e8990815cf0599837b/scripts/lab/prove-surfaces.ts",
-              "text": "Inspect the reproducible lab journey"
+              "url": "https://github.com/jbell-rusty-vantage/Abelon-Labs/tree/main/domains/education/apps/ai-engineer",
+              "text": "AI Engineer in Abelon Labs"
             }
           },
           {
             "component": "Link",
             "props": {
-              "url": "https://github.com/jbell-rusty-vantage/ai-engineer-services/blob/ad84c4f817844b7c3d3625e8990815cf0599837b/docs/ARCHITECTURE.md",
-              "text": "Read the service architecture and open integrations"
+              "url": "https://github.com/jbell-rusty-vantage/Abelon-Labs/tree/main/domains/education/apps/ai-engineer/web",
+              "text": "The course web app in Abelon Labs"
             }
           }
         ]
