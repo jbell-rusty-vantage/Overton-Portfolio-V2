@@ -447,7 +447,7 @@ export function plantAtlas(seed: number, size: number, photo: HTMLImageElement |
     }
   });
   if (photo)
-    for (const name of ["broadA", "broadB", "magnolia", "fine", "palmate", "grass", "meadow"] as Cell[]) {
+    for (const name of ["broadA", "broadB", "magnolia", "fine", "palmate", "grass", "meadow", "mum", "aster", "anemone", "sedum", "hosta", "litter", "cover"] as Cell[]) {
       const [cx, cy] = CELL[name], from = photo.width / 4;
       ctx.clearRect(cx * s, cy * s, s, s);
       ctx.drawImage(photo, cx * from, cy * from, from, from, cx * s, cy * s, s, s);

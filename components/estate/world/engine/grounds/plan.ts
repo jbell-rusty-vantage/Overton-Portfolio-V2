@@ -58,6 +58,9 @@ for (let i=0;i<64;i++) {
  if ((x+xx)/2<26.2 && (z+zz)/2>-8.7 && (z+zz)/2<-6.1) continue;
  hedges.push({x0:Math.min(x,xx)-.35,x1:Math.max(x,xx)+.35,z0:Math.min(z,zz)-.35,z1:Math.max(z,zz)+.35,h:.85});
 }
+/** The same hedge as one run round the oval, for drawing: the boxes above remain the
+    obstacles a visitor walks round. */
+export const HEDGE_RUN = { cx: 31.5, cz: -6.63, rx: 6, rz: 12.7, half: 0.42, height: 0.85, open: (x: number, z: number) => x < 26.2 && z > -8.7 && z < -6.1 };
 // Bare lawn reaches the south weatherboards in the 2021 photograph.
 export const foundation: Box[] = [];
 export type Fence = { from: [number,number]; to: [number,number]; kind: "picket" | "board" };

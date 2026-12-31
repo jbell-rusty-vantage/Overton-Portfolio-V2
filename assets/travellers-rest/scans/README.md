@@ -14,7 +14,8 @@ the sources are recorded here so they can be found again.
 | `plaster` | painted_plaster_wall |
 | `walnut` | black_walnut_veneer_01 |
 | `sky`, `sky-light` | autumn_park (upper part of the photograph, with its own thicket grown over a modern sports field, a house and a mast; whole image, small, for light) |
-| `leaves` | island_tree_01, shrub_04 and grass_medium_01, arranged on drawn twigs |
+| `leaves` | island_tree_01, shrub_04 and grass_medium_01, arranged on drawn twigs; flower heads and tall blades are drawn |
+| `hedge` | island_tree_01, laid leaf over leaf |
 
 The photographs show other places. They are scenery, not evidence of what grows or stood
 at Travellers Rest. Rebuild with `node scripts/pack-scans.mjs <folder of originals>`.

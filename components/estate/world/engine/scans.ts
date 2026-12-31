@@ -9,6 +9,7 @@ export type Surface = { map: THREE.Texture; normal: THREE.Texture };
 export type Scans = Record<(typeof SURFACES)[number], Surface> & {
   sky: THREE.Texture;
   skyLight: THREE.Texture;
+  hedge: THREE.Texture;
   leaves: HTMLImageElement;
 };
 const folder = "/travellers-rest/scans/";
@@ -24,18 +25,19 @@ export async function loadScans(owner: ResourceOwner): Promise<Scans | null> {
     return t;
   };
   try {
-    const [surfaces, sky, skyLight, leaves] = await Promise.all([
+    const [surfaces, sky, skyLight, hedge, leaves] = await Promise.all([
       Promise.all(SURFACES.map(async (name) => {
         const [map, normal] = await Promise.all([texture(name, true), texture(name + "-normal", false)]);
         return [name, { map, normal }] as const;
       })),
       texture("sky", true, false),
       texture("sky-light", true, false),
+      texture("hedge", true),
       new THREE.ImageLoader().loadAsync(folder + "leaves.webp"),
     ]);
     sky.wrapS = THREE.RepeatWrapping;
     skyLight.mapping = THREE.EquirectangularReflectionMapping;
-    return { ...(Object.fromEntries(surfaces) as Record<(typeof SURFACES)[number], Surface>), sky, skyLight, leaves };
+    return { ...(Object.fromEntries(surfaces) as Record<(typeof SURFACES)[number], Surface>), sky, skyLight, hedge, leaves };
   } catch (error) {
     console.warn("Photographed surfaces unavailable; using the painted ones", error);
     return null;

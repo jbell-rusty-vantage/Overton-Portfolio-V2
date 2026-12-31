@@ -14,9 +14,9 @@ import { seeded, type Tier } from "./kit";
 import { raiseTurf, type Turf } from "./grounds/turf";
 import { scaled, type Scans, type Surface } from "./scans";
 import { layEdging, layGravel, raiseFences, raiseOutbuilding, setBench, setSign, shadeHedges } from "./grounds/built";
-import { Mesher, flat, growTree, hedgeBox, shrub, tone, tuft, type RGB } from "./grounds/flora";
+import { Mesher, flat, growTree, hedgeBox, hedgeRun, shrub, tone, tuft, type RGB } from "./grounds/flora";
 import { buildPeople } from "./grounds/people";
-import { OUTBUILDINGS, SHADE, beds, edgings, fences, foundation, hedges, heightAt, obstaclesFor, peopleShown, smooth, standing, terrain, treesFor, trunkRadius, walkable, type Circle } from "./grounds/plan";
+import { HEDGE_RUN, OUTBUILDINGS, SHADE, beds, edgings, fences, foundation, hedges, heightAt, obstaclesFor, peopleShown, smooth, standing, terrain, treesFor, trunkRadius, walkable, type Circle } from "./grounds/plan";
 import { ShadePainter, barkTexture, brickTexture, gravelTexture, hedgeTexture, lawnTexture, macroTexture, personShadeTexture, plantAtlas, signTexture, skyTexture, treelineTexture, type Cell } from "./grounds/surfaces";
 
 export type Grounds = {
@@ -246,7 +246,7 @@ export function buildGrounds(options: {
     gravel: outdoor(new THREE.MeshStandardMaterial({ ...laid(scans && scaled(scans.gravel, 2, 1.7), () => gravelTexture(7)), roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), shared, { shade: true }),
     brick: outdoor(new THREE.MeshStandardMaterial({ ...laid(scans && scaled(scans.brick, 1.4, 0.9), () => brickTexture(9)), vertexColors: true, roughness: 0.92 }), shared, { shade: true }),
     bark: outdoor(new THREE.MeshLambertMaterial({ ...laid(scans && scaled(scans.bark, 1), () => barkTexture(13)), vertexColors: true }), shared, { shade: true, fill: 1.3 }),
-    hedge: outdoor(new THREE.MeshLambertMaterial({ map: keep(hedgeTexture(17)), vertexColors: true }), shared, { shade: true, fill: 1.2 }),
+    hedge: outdoor(new THREE.MeshLambertMaterial({ map: scans ? keep(scans.hedge) : keep(hedgeTexture(17)), side: scans ? THREE.DoubleSide : THREE.FrontSide, vertexColors: true }), shared, { shade: true, fill: 1.2 }),
     plain: outdoor(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 }), shared, { shade: true }),
     people: outdoor(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 }), shared, { shade: true }),
     crowns: leafy(false),
@@ -325,7 +325,8 @@ export function buildGrounds(options: {
 
   // ── Hedges, beds and foundation planting ──
   const box = tone("#e4ecd0");
-  for (const h of hedges) hedgeBox(meshers.hedge, h, box);
+  if (scans) hedgeRun(meshers.hedge, meshers.plants, HEDGE_RUN, [1.7, 1.7, 1.6], tone("#7c9c50", 1.9));
+  else for (const h of hedges) hedgeBox(meshers.hedge, h, box);
   for (const h of edgings) hedgeBox(meshers.hedge, h, tone("#eef4d8"));
   const soil = tone("#3b2d22");
   const plants = meshers.plants;
@@ -354,7 +355,7 @@ export function buildGrounds(options: {
       const h = 0.36 + middle * 0.26 + rand() * 0.14;
       tuft(plants, x, 0.02, z, h * (1.05 + rand() * 0.4), h, rand() * 3, cell, white, 0.5);
     }
-    for (let i = 0; i < 6; i++) flat(plants, x0 + rand() * (x1 - x0), 0.03, z0 + rand() * (z1 - z0), 0.9, rand() * 6, "cover", white);
+    for (let i = 0; i < (scans ? 46 : 6); i++) flat(plants, x0 + rand() * (x1 - x0), 0.03 + (scans ? i * 0.0006 : 0), z0 + rand() * (z1 - z0), 0.9, rand() * 6, scans && i % 3 === 0 ? "litter" : "cover", white);
     const cx = (x0 + x1) / 2,
       cz = (z0 + z1) / 2;
     for (let i = 0; i < 3; i++) tuft(plants, cx + (rand() - 0.5) * 0.3, 0.02, cz + (rand() - 0.5) * 0.2, 1.1, 1.15, rand() * 3, "meadow", white, 1.1, 3);
@@ -389,7 +390,7 @@ export function buildGrounds(options: {
     }
   }
   // Soften the clipped hedges with a few sprays of new growth.
-  if (high)
+  if (high && !scans)
     for (const h of hedges) {
       const len = Math.max(h.x1 - h.x0, h.z1 - h.z0);
       for (let i = 0; i < len * 1.6; i++) tuft(plants, h.x0 + rand() * (h.x1 - h.x0), h.h - 0.12, h.z0 + rand() * (h.z1 - h.z0), 0.3, 0.26, rand() * 3, "fine", leafTone, 0.3, 1);
@@ -446,13 +447,13 @@ export function buildGrounds(options: {
         d = 22 + Math.pow(rand(), 0.8) * 30;
       const x = Math.sin(a) * d,
         z = 8 + Math.cos(a) * d;
-      const mown = (Math.abs(x) < 23 && z > -1.5 && z < 38) || keepOut(x, 0, z, 1.5);
+      const mown = (Math.abs(x) < 23 && z > -1.5 && z < 38) || (x > 16 && x < 41 && z > -24 && z < 15) || keepOut(x, 0, z, 1.5);
       const lawnAxis = z > 30 && Math.abs(x) < 15;
       const inOut = OUTBUILDINGS.some((o) => x > o.x0-.5 && x < o.x1+.5 && z > o.z0-.5 && z < o.z1+.5);
       if (mown || lawnAxis || inOut) continue;
       const far = d > 36;
       const h = (0.5 + rand() * 0.5) * (far ? 1.5 : 1);
-      tuft(plants, x, heightAt(x, z), z, h * (far ? 2.6 : 1.7), h, rand() * 3, rand() < 0.6 ? "meadow" : "grass", grassTone(x, z), 1, far ? 1 : 2);
+      tuft(plants, x, heightAt(x, z) - (scans ? 0.07 : 0), z, h * (far ? 2.6 : 1.7), h, rand() * 3, rand() < 0.6 ? "meadow" : "grass", grassTone(x, z), 1, far ? 1 : 2);
       placed++;
     }
   }

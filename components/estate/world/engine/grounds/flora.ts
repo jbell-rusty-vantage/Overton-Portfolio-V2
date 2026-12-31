@@ -449,6 +449,72 @@ export function hedgeBox(m: Mesher, h: Hedge, c: RGB) {
       m.quad(grid[a], grid[a + nx + 1], grid[a + nx + 2], grid[a + 1]);
     }
 }
+/** A clipped hedge grown round an oval as one body: a rounded top, sides that swell and
+    dip a little as shears leave them, closed ends at the opening, and sprays of leaf
+    standing just clear of the surface so its outline is never a ruled line. */
+export function hedgeRun(m: Mesher, sprays: Mesher, run: { cx: number; cz: number; rx: number; rz: number; half: number; height: number; open(x: number, z: number): boolean }, c: RGB, leafTone: RGB) {
+  const rand = seeded(1812);
+  const n = 260;
+  const swell = (a: number, v: number) => 0.035 * Math.sin(a * 23 + v * 3) + 0.028 * Math.sin(a * 41 + v * 5 + 1) + 0.02 * Math.sin(a * 97 + v * 9);
+  // Half-section from the foot of one side over the top to the other: across, up.
+  const section: [number, number][] = [[-0.94, 0], [-1, 0.3], [-1, 0.62], [-0.95, 0.84], [-0.78, 0.96], [-0.4, 1], [0, 1.01], [0.4, 1], [0.78, 0.96], [0.95, 0.84], [1, 0.62], [1, 0.3], [0.94, 0]];
+  const at = (i: number) => {
+    const a = (i / n) * Math.PI * 2, x = run.cx + run.rx * Math.cos(a), z = run.cz + run.rz * Math.sin(a);
+    let nx = run.rz * Math.cos(a), nz = run.rx * Math.sin(a);
+    const l = Math.hypot(nx, nz); nx /= l; nz /= l;
+    return { a, x, z, nx, nz };
+  };
+  let previous: number[] | null = null, along = 0, last: ReturnType<typeof at> | null = null;
+  for (let i = 0; i <= n; i++) {
+    const p = at(i);
+    if (last) along += Math.hypot(p.x - last.x, p.z - last.z);
+    last = p;
+    if (run.open(p.x, p.z)) { previous = null; continue; }
+    const before = at(i - 1), after = at(i + 1);
+    const end = run.open(before.x, before.z) || run.open(after.x, after.z);
+    let girth = 0;
+    const ring = section.map(([across, up], k) => {
+      const [pa, pu] = section[Math.max(0, k - 1)], [na, nu] = section[Math.min(section.length - 1, k + 1)];
+      if (k) girth += Math.hypot((across - pa) * run.half, (up - pu) * run.height);
+      let ox = nu - pu, oy = -(na - pa) * (run.half / run.height);
+      // Outward across the section: left side looks left, the top looks up.
+      ox = -ox * 1; oy = -oy;
+      const ol = Math.hypot(ox, oy) || 1;
+      const bulge = swell(p.a, up + across) * (end ? 0.3 : 1), w = (end ? 0.72 : 1) * run.half;
+      const d = across * w + (ox / ol) * bulge, y = Math.max(0, up * run.height * (end ? 0.96 : 1) + (oy / ol) * bulge);
+      const shade = 0.42 + 0.62 * Math.min(1, up * 1.05);
+      return m.vertex(p.x + p.nx * d, y, p.z + p.nz * d, p.nx * (ox / ol), oy / ol, p.nz * (ox / ol), along / 0.8, girth / 0.8, scale(c, shade));
+    });
+    if (previous) for (let k = 0; k < ring.length - 1; k++) m.quad(previous[k], previous[k + 1], ring[k + 1], ring[k]);
+    if (end) {
+      // Close the cut end: a fan from the foot of the hedge, leaved like its sides.
+      const way = run.open(after.x, after.z) ? 1 : -1, tx = -p.nz * way, tz = p.nx * way;
+      const face = section.map(([across, up], k) => {
+        const i3 = ring[k] * 3;
+        return m.vertex(m.pos[i3], m.pos[i3 + 1], m.pos[i3 + 2], tx, 0.15, tz, (across * run.half) / 0.8, (up * run.height) / 0.8, scale(c, 0.42 + 0.6 * Math.min(1, up)));
+      });
+      const foot = m.vertex(p.x, 0, p.z, tx, 0.15, tz, 0, 0, scale(c, 0.42));
+      for (let k = 0; k < face.length - 1; k++) m.idx.push(foot, face[k], face[k + 1]);
+      for (let s = 0; s < 22; s++) {
+        const across = (rand() - 0.5) * 1.4, up = 0.12 + rand() * 0.82, out = new THREE.Vector3(tx, 0.2, tz).normalize();
+        tmpU.set(p.nx, 0, p.nz).applyAxisAngle(out, rand() * 6.3);
+        tmpV.crossVectors(out, tmpU).addScaledVector(out, 0.4).normalize();
+        const size = 0.2 + rand() * 0.12;
+        card(sprays, p.x + p.nx * across * run.half * 0.72 + tx * 0.03, up * run.height, p.z + p.nz * across * run.half * 0.72 + tz * 0.03, tmpU, tmpV, size, size, out, "fine", scale(leafTone, (0.45 + 0.6 * up) * (0.8 + rand() * 0.4)), 0.05, 0.12);
+      }
+    }
+    previous = ring;
+    for (let s = 0; s < 7; s++) {
+      const k = 1 + Math.floor(rand() * (section.length - 2)), [across, up] = section[k];
+      const side = Math.sign(across) * (Math.abs(across) > 0.8 ? 1 : Math.abs(across) * 0.6), rise = Math.abs(across) > 0.9 ? 0.25 : 1;
+      const out = new THREE.Vector3(p.nx * side, rise, p.nz * side).normalize();
+      tmpU.set(-p.nz, 0, p.nx).applyAxisAngle(out, rand() * 6.3);
+      tmpV.crossVectors(out, tmpU).addScaledVector(out, 0.5).normalize();
+      const size = 0.2 + rand() * 0.14, j = (rand() - 0.5) * 0.14;
+      card(sprays, p.x + p.nx * across * run.half - p.nz * j + out.x * 0.02, up * run.height + out.y * 0.02, p.z + p.nz * across * run.half + p.nx * j + out.z * 0.02, tmpU, tmpV, size, size, out, "fine", scale(leafTone, (0.45 + 0.6 * up) * (0.8 + rand() * 0.4)), 0.05, 0.12, rand() < 0.5);
+    }
+  }
+}
 /** A rounded shrub: a lumpy ball sitting on the ground. */
 export function shrub(m: Mesher, x: number, y: number, z: number, r: number, ry: number, c: RGB, detail: number, seed: number) {
   const g = new THREE.IcosahedronGeometry(1, detail);
