@@ -1,8 +1,8 @@
 {
   "version": 1,
   "id": "overton-portfolio",
-  "purpose": "John Overton Bell\u2019s 2D portfolio, shared readers and the single Travellers Rest world.",
-  "lifecycle": "Cleanup implementation; see HANDOFF.md for exact release qualification.",
+  "purpose": "John Overton Bell’s 2D portfolio, shared readers and the single Travellers Rest world.",
+  "lifecycle": "See HANDOFF.md for what is implemented, tested and deployed.",
   "budgetBytes": 8192,
   "rules": [
     "Start with HANDOFF.md; report implemented, tested and deployed behavior separately.",
@@ -123,6 +123,14 @@
     {
       "path": "knowledge/world-runtime.md",
       "task": "Renderer sessions and resource lifecycle",
+      "status": "reference",
+      "modules": [
+        "estate-engine"
+      ]
+    },
+    {
+      "path": "knowledge/travellers-rest-realism.md",
+      "task": "Realistic Travellers Rest tier",
       "status": "reference",
       "modules": [
         "estate-engine"
@@ -263,6 +271,7 @@
         "concepts": [
           "estate-program",
           "world-runtime",
+          "travellers-rest-realism",
           "navigation-and-bookmarks",
           "book-rendering",
           "folio-and-media"

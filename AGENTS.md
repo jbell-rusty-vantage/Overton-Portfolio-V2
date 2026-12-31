@@ -13,7 +13,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 John Overton Bell’s 2D portfolio, shared readers and the single Travellers Rest world.
 
-Lifecycle: Cleanup implementation; see HANDOFF.md for exact release qualification.
+Lifecycle: See HANDOFF.md for what is implemented, tested and deployed.
 
 Read the relevant documents below before changing behavior. Inspect more-specific AGENTS.md files in the destination directory. Accepted docs record settled decisions; proposed, reference, and deprecated docs are labelled context. The map is navigation, not proof of implementation or deployment.
 
@@ -31,7 +31,7 @@ Start with `knowledge/index.md`; read one matching concept, then its implementat
 - Routes and privacy: `knowledge/system-overview.md` → `knowledge/route-compatibility.md` → `knowledge/security-and-privacy.md`
 - Author and publish: `knowledge/collection-publication.md` → `knowledge/report-authoring.md` → `knowledge/admin-and-drafts.md` → `knowledge/content-promotion.md`
 - Database and local work: `knowledge/database-contract.md` → `knowledge/integrations-and-environments.md` → `knowledge/local-development.md`
-- World and books: `knowledge/estate-program.md` → `knowledge/world-runtime.md` → `knowledge/navigation-and-bookmarks.md` → `knowledge/book-rendering.md` → `knowledge/folio-and-media.md`
+- World and books: `knowledge/estate-program.md` → `knowledge/world-runtime.md` → `knowledge/travellers-rest-realism.md` → `knowledge/navigation-and-bookmarks.md` → `knowledge/book-rendering.md` → `knowledge/folio-and-media.md`
 - Sources and assets: `knowledge/historical-evidence.md` → `knowledge/asset-pipeline.md` → `knowledge/authoring-tools.md`
 - Portrait: `knowledge/portrait-text.md` → `knowledge/portrait-voice.md`
 - Qualification and recovery: `knowledge/testing-and-performance.md` → `knowledge/release-and-recovery.md`

@@ -1,6 +1,6 @@
 # The grounds of Travellers Rest
 
-What the visitor sees between the south lawn and the front door, where it comes from, and how much of it is this project's own reading. The scene is built in code by [grounds.ts](../../../components/estate/world/engine/grounds.ts) and the files beside it in [grounds/](../../../components/estate/world/engine/grounds/); nothing here is a downloaded model or photograph.
+What the visitor sees between the south lawn and the front door, where it comes from, and how much of it is this project's own reading. The scene is built in code by [grounds.ts](../../../components/estate/world/engine/grounds.ts) and the files beside it in [grounds/](../../../components/estate/world/engine/grounds/). No downloaded models are used. On wide screens the surfaces, sky and leaves come from photographs of other places ([scans](../scans/README.md)); on phones, or if those files fail to load, everything is painted by code.
 
 ## What the record says
 
@@ -30,11 +30,11 @@ What the visitor sees between the south lawn and the front door, where it comes 
 - The Weaving House, smokehouse and reconstructed law office now have distinct details from HABS photo 11 and the held NRHP description: stone bases, the weaving house’s off-centre porch and end chimney, the smokehouse’s gable door and side vent, and the law office’s nine-over-nine windows and four-post porch. Fine opening dimensions and orientation remain approximate; no interiors or modern barn are modelled.
 - The paths, garden sign, bench, far woodland and tree species other than the documented magnolias are interpretation. The visited site is level in this model; distant scenic ground begins beyond 70 m. This is not a topographic survey. The real railway and surrounding houses are omitted.
 - The Weaving House's history as a dwelling associated with enslaved people is not staged with period figures. That history needs sourced interpretation, not an invented outdoor scene.
-- Weatherboards reuse the crown shade texture, projected along the afternoon sun ray. Engine environment controls vary colour/intensity/wind palettes and provide opt-in synthesized wind, quiet birds and wood/gravel footsteps. Palettes are artistic studies, not seasonal canopy replacement or astronomical time; the painted shadow direction stays fixed. No sound is represented as a recording from the historic site.
+- Weatherboards reuse the crown shade texture, projected along the afternoon sun ray. Engine environment controls vary colour/intensity/wind palettes and provide opt-in synthesized wind, quiet birds and wood/gravel footsteps. Palettes are artistic studies, not seasonal canopy replacement or astronomical time; the shadow direction stays fixed. No sound is represented as a recording from the historic site.
 
 ## The people
 
-Eight figures on the detailed tier, five on the compact tier. All are present-day museum visitors or staff in ordinary clothes of today, with a mix of ages and appearances. They are plain model figures without faces. No one is in period dress, no one is at work on the land, and there are no re-enactors.
+**Hidden at present.** `SHOW_PEOPLE` in [plan.ts](../../../components/estate/world/engine/grounds/plan.ts) turns them back on, and `?people=1` in the address shows them for one visit. When shown, there are eight figures on the detailed tier, five on the compact tier. All are present-day museum visitors or staff in ordinary clothes of today, with a mix of ages and appearances. They are plain model figures without faces. No one is in period dress, no one is at work on the land, and there are no re-enactors.
 
 | Who | Where | What they do |
 | --- | --- | --- |
@@ -48,9 +48,9 @@ Under reduced motion everyone holds still, the leaves do not move and nothing is
 
 ## How it is drawn
 
-- About fourteen draw calls. Everything static is merged by material: one mesh of bark, two of leaf cards, one of garden plants, one of hedges and shrubs, one of painted joinery, one each of lawn, gravel and brick. The people are a single skinned mesh.
-- Shade is painted. Every leaf cluster, trunk, hedge, fence and standing figure stamps its shadow into one texture along the sun's direction, and the ground, gravel, hedges, fences and people look that texture up along the same ray. No lights were added and no shadow map is used out of doors.
+- About twenty draw calls. Everything static is merged by material: one mesh of bark, two of leaf cards, one of garden plants, one of hedges and shrubs, one of painted joinery, one each of lawn, gravel and brick. Photographed grounds add garden soil and a patch of grass that follows the visitor. The people, when shown, are a single skinned mesh.
+- Shade is painted first. Every leaf cluster, trunk, hedge, fence and standing figure stamps its shadow into one texture along the sun's direction, and the ground, gravel, hedges, fences and people look that texture up along the same ray. No lights were added. On the detailed tier the sun's own shadow map takes over while the visitor is out of doors, and the painted shade is switched off; the compact tier always uses painted shade.
 - Leaves, grasses and flowers move in the vertex shader; dapples stir by a few centimetres.
-- All textures are generated at start-up from fixed seeds. No texture files were added under `public/travellers-rest/grounds/`.
+- Painted textures are generated at start-up from fixed seeds. Photographed ones are in `public/travellers-rest/scans`.
 
 The ell and L-shaped gallery now come from `kit/ell_assets.py` in the surveyed shell. Their scaled plan dimensions and photographed exterior details are preserved in the editable Blender source; the restored ell interior is not inferred from the obsolete pre-restoration plan.

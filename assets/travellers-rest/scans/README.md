@@ -18,4 +18,19 @@ the sources are recorded here so they can be found again.
 | `hedge` | island_tree_01, laid leaf over leaf |
 
 The photographs show other places. They are scenery, not evidence of what grows or stood
-at Travellers Rest. Rebuild with `node scripts/pack-scans.mjs <folder of originals>`.
+at Travellers Rest.
+
+They are loaded by [scans.ts](../../../components/estate/world/engine/scans.ts) on wide screens only. If any
+file fails to load, the painted surfaces are used instead.
+
+## Rebuild
+
+`node scripts/pack-scans.mjs <folder of originals>` rebuilds everything; add `plants` to redraw only
+`leaves` and `hedge`. The originals are not in this repository. Put these in one flat folder:
+
+- `<asset>_diff_2k.jpg` and `<asset>_nor_gl_2k.jpg` for each of the seven surfaces
+- `autumn_park.jpg`, 8192 pixels wide
+- `island_tree_01_leaves`, `shrub_04` and `grass_medium_01`, each as `_diff_1k.png` and `_alpha_1k.png`
+
+This job once used up all of the computer's memory. Ask the owner first, close other programs, and keep
+the guard that stops it below 2 GB free.

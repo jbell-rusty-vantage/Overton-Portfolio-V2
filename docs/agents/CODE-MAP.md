@@ -25,7 +25,7 @@ Paths below are repository-relative. Use the task routes, then search the module
 | [release-operations](#release-operations) | scripts | Drift-checked content promotion; Qualification and performance evidence; Deployment, rollback and withdrawal | implemented |
 | [database](#database) | prisma | Database migrations and schema contract; Database and deployment environments | implemented |
 | [estate-program](#estate-program) | lib | Travellers Rest content program; Archive evidence, attribution and rights | implemented |
-| [estate-engine](#estate-engine) | components | Renderer sessions and resource lifecycle; Future worlds and immersive VR | implemented |
+| [estate-engine](#estate-engine) | components | Renderer sessions and resource lifecycle; Realistic Travellers Rest tier; Future worlds and immersive VR | implemented |
 | [estate-session](#estate-session) | components | Visit history and saved reading places | implemented |
 | [native-books](#native-books) | components | Native paper and HTML page measurements | implemented |
 | [exhibits-media](#exhibits-media) | components | Viewing folio and soccer collection | implemented |
@@ -205,10 +205,10 @@ Travellers Rest content program; Archive evidence, attribution and rights
 
 **components** · module · implemented
 
-Renderer sessions and resource lifecycle; Future worlds and immersive VR
+Renderer sessions and resource lifecycle; Realistic Travellers Rest tier; Future worlds and immersive VR
 
-**Enter:** [`components/estate/world/engine/engine.ts`](../../components/estate/world/engine/engine.ts), [`components/estate/world/engine/controller.ts`](../../components/estate/world/engine/controller.ts)
-**Interface:** Renderer sessions and resource lifecycle, Future worlds and immersive VR
+**Enter:** [`components/estate/world/engine/engine.ts`](../../components/estate/world/engine/engine.ts), [`components/estate/world/engine/controller.ts`](../../components/estate/world/engine/controller.ts), [`components/estate/world/engine/grounds.ts`](../../components/estate/world/engine/grounds.ts), [`components/estate/world/engine/scans.ts`](../../components/estate/world/engine/scans.ts), [`components/estate/world/engine/lens.ts`](../../components/estate/world/engine/lens.ts)
+**Interface:** Renderer sessions and resource lifecycle, Realistic Travellers Rest tier, Future worlds and immersive VR
 **Package:** not a standalone package
 **Export subpaths:** none declared. Declared metadata; build outputs are not read.
 **Declared internal package dependencies:** none declared
@@ -220,6 +220,7 @@ Renderer sessions and resource lifecycle; Future worlds and immersive VR
 **Architecture and detailed docs:**
 
 - [reference] [`knowledge/world-runtime.md`](../../knowledge/world-runtime.md) — Renderer sessions and resource lifecycle
+- [reference] [`knowledge/travellers-rest-realism.md`](../../knowledge/travellers-rest-realism.md) — Realistic Travellers Rest tier
 - [reference] [`knowledge/future-worlds.md`](../../knowledge/future-worlds.md) — Future worlds and immersive VR
 
 ## estate-session
@@ -288,7 +289,7 @@ Viewing folio and soccer collection
 
 Immutable media and delivery inventory; Artwork and scene authoring tools
 
-**Enter:** [`scripts/immutable-blob.mjs`](../../scripts/immutable-blob.mjs), [`scripts/pack-kit.mjs`](../../scripts/pack-kit.mjs)
+**Enter:** [`scripts/immutable-blob.mjs`](../../scripts/immutable-blob.mjs), [`scripts/pack-kit.mjs`](../../scripts/pack-kit.mjs), [`scripts/pack-scans.mjs`](../../scripts/pack-scans.mjs), [`scripts/pack-posters.mjs`](../../scripts/pack-posters.mjs)
 **Interface:** Immutable media and delivery inventory, Artwork and scene authoring tools
 **Package:** not a standalone package
 **Export subpaths:** none declared. Declared metadata; build outputs are not read.

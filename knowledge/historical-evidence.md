@@ -15,4 +15,6 @@ Letters, scans and historical cards identify their source records and distinguis
 
 Historical-source rights and attribution live in assets/travellers-rest/archive and survey documentation. The short history sequence includes plantation wealth, slavery, war and emancipation; it must not silently erase that context. Runtime placements are in objects.ts, while the archive manifests own provenance. Public derivatives do not imply permission to publish every source master.
 
+Scenery is not evidence. The photographed sky, leaves and surfaces show other places, and the south-front and cabinet entrance pictures are generated. Never cite them for what stood or grew at Travellers Rest. `assets/travellers-rest/grounds/README.md` separates what is documented from what is interpretation; `assets/travellers-rest/scans/README.md` lists where the photographs came from.
+
 [Source](../lib/estate/objects.ts) · [Verification](../tests/estate.test.ts)

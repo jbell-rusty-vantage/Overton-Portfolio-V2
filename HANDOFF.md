@@ -1,13 +1,28 @@
-# One-world cleanup — deployed
+# Current state
 
-The requested mission is complete: the cleanup is integrated on main and deployed to [production](https://overton-portfolio-v2.vercel.app). Runtime source is `3bbe593aeb7ffd7494f6d31824e02bb7918b1b00`; deployment is `dpl_CmGsgnCkjMSsWQBw9cjn1NRpALCg`. Later receipt/handoff commits do not change the deployed runtime. [Release evidence and rollback](docs/releases/2026-11-14-cleanup/README.md).
+## Realistic Travellers Rest: built, not deployed
 
-Only the old seven-room hall was removed. Travellers Rest, its assets and prototype tools remain. Legacy arrivals translate safely, shared collection/readers and authoring remain, and retired hall commands are rejected. Current knowledge starts in [docs](docs/README.md); originals are preserved in [the archive](docs/archive/README.md).
+Branch `claude/travellers-rest-realism`. It adds photographed surfaces, sky and leaves, real outdoor shadows, a lens finish, regrown planting and new entrance pictures. How it works, falls back and is viewed locally: [realistic tier](knowledge/travellers-rest-realism.md).
 
-Local build/typecheck/lint, domain/safety/docs tests, isolated admin/office workflows, the full 51-scenario browser suite, hosted visitor checks, 191 book page surfaces and ten lifecycle cycles passed. Production HTTP and 12 public portfolio/report scenarios passed. Temporary preview access is revoked. All 281 pre-existing local files still match their recorded hashes; preserve them and the private recovery baselines.
+**Deployment:** not deployed. When it is, replace this line with the source commit, deployment ID, date and a link to the new release receipt.
 
-Live voice remains disabled. Physical phone and VR remain unqualified. The post-GC heap trend remains unresolved despite stable active GPU counts and zero contexts after exit; see the measured limitations in the release receipt. No cleanup deployment work remains.
+Checks recorded on this branch after the code cleanup:
+
+- Passed: typecheck, lint, 81 domain tests, 5 release-safety tests, docs check and 15 docs tests.
+- Not recorded here: production build, browser suite, asset inventory, physical phones. Add results when they are run. [Known browser test behavior](knowledge/testing-and-performance.md) lists tests that also fail on the earlier main.
+
+Known limits: phones use painted surfaces; the people are hidden behind one setting; the magnolias are weak; flower heads are drawn. The sky, leaves and entrance pictures show other places or are generated, so they are scenery, not historical evidence.
+
+Do not run the image jobs (`pack-scans`, `pack-posters`) without the owner's agreement; see the memory rule in [authoring tools](knowledge/authoring-tools.md).
+
+## In production now
+
+The previous release, the one-world cleanup of November 14, 2026, is live at [the portfolio](https://overton-portfolio-v2.vercel.app). Its source commit, deployment ID, checks, limitations and rollback are in [its release receipt](docs/releases/2026-11-14-cleanup/README.md).
+
+Still true from that release: live voice is disabled, physical phone and VR are unqualified, and the heap trend after repeated visits is unresolved. All Travellers Rest files and prototype tools, including the earlier house prototype, must remain. Preserve the owner's untracked local files and private recovery baselines.
 
 ## Parallel owner work
 
-Personal-world research is proceeding independently. Its detailed handoff and source material remain in ignored local research notes; no architecture, content publication or implementation from that work is included in this cleanup. Preserve those notes.
+Personal-world research continues separately in ignored local notes. None of it is part of this branch. Preserve those notes.
+
+Documentation starts at [docs](docs/README.md); originals are in [the archive](docs/archive/README.md).

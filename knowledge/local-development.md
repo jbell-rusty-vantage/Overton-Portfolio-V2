@@ -15,4 +15,6 @@ Use Node 24 and npm ci. npm run admin:local opens the real local content office 
 
 /samples and /dev/library-admin are development-only fictional browser-local editing. npm run test:admin and test:office create disposable PostgreSQL-compatible data and never need owner records. npm run build:local avoids migration; npm run build runs the guarded migration deployment path. Stop the owning test server before starting another on the same port.
 
+To see Travellers Rest without the owner's database, run `node scripts/test-browser-server.mjs` and follow [the realistic tier](travellers-rest-realism.md).
+
 [Source](../scripts/preview-library.mjs) · [Verification](../scripts/test-library-admin.mjs)

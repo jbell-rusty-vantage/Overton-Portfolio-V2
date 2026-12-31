@@ -15,4 +15,6 @@ Engine is the native Three.js facade; React owns navigation and accessible contr
 
 One renderer lives for a visit. Hidden and report-paused intervals must issue zero draws; exit must release contexts and listeners. Verify cancellation, late loading, context loss and ten enter/read/report/exit cycles on the same GPU profile. The previous heap trend did not fully plateau; shorter source files do not prove faster rendering. React Three Fiber remains only for preserved Travellers Rest prototype tooling.
 
+The `high` tier adds photographed surfaces, real outdoor shadows and a lens finish, each with a fallback: see [the realistic tier](travellers-rest-realism.md). The lens owns its render targets and is disposed with the engine; photographed textures belong to ResourceOwner.
+
 [Source](../components/estate/world/engine/engine.ts) · [Verification](../tests/readiness.test.ts)
