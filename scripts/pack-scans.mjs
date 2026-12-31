@@ -13,7 +13,7 @@ const surfaces = {
   brick: ["red_brick", (s) => s],
   bark: ["bark_brown_02", (s) => s.modulate({ saturation: 0.3, brightness: 1.75 })],
   boards: ["wood_floor_worn", (s) => s.modulate({ saturation: 0.52, brightness: 1.12 })],
-  plaster: ["painted_plaster_wall", (s) => s.modulate({ saturation: 0.3, brightness: 1.32 })],
+  plaster: ["painted_plaster_wall", (s) => s.modulate({ saturation: 0.3, brightness: 1.3 }).linear(0.5, 112)],
   walnut: ["black_walnut_veneer_01", (s) => s.linear(1.35, -52)],
 };
 await Promise.all(Object.entries(surfaces).flatMap(([name, [id, grade]]) => [
@@ -62,10 +62,10 @@ const atlas = await page.evaluate(async (input) => {
   let seed = 1799; const rand = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   for (const k of Object.values(input)) { k.img = new Image(); k.img.src = k.url; await k.img.decode(); }
   // The painted leaves average a middling grey, and the species colours assume it.
-  const level = (x, y) => {
+  const level = (x, y, to = 168) => {
     const image = ctx.getImageData(x * S, y * S, S, S), d = image.data; let sum = 0, n = 0;
     for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { sum += (d[i] + d[i + 1] + d[i + 2]) / 3; n++; }
-    const k = 168 / (sum / n);
+    const k = to / (sum / n);
     for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) { const v = d[i + j] * k; d[i + j] = v > 200 ? 200 + (v - 200) * 0.4 : v; }
     ctx.putImageData(image, x * S, y * S);
   };
@@ -108,6 +108,15 @@ const atlas = await page.evaluate(async (input) => {
   cell(2, 1, () => tufts(8, 0.94, (b) => "brightness(" + (1.1 + b * 0.55) + ") saturate(1.05)"));
   cell(3, 1, () => tufts(9, 0.97, (b) => "sepia(.42) brightness(" + (1.25 + b * 0.6) + ")"));
   for (const at of [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1]]) level(...at);
+  // A tuft narrows to its root instead of being sawn off square at the ground.
+  for (const [x, y, to] of [[2, 1, 118], [3, 1, 150]]) {
+    ctx.globalCompositeOperation = "destination-out"; ctx.filter = "blur(7px)";
+    for (const side of [0, 1]) {
+      const at = (u) => x * S + (side ? 1 - u : u) * S, base = (y + 1) * S;
+      ctx.beginPath(); ctx.moveTo(at(-0.02), base + 9); ctx.lineTo(at(-0.02), base - S * 0.42); ctx.quadraticCurveTo(at(0.1), base - S * 0.1, at(0.4), base + 9); ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over"; ctx.filter = "none"; level(x, y, to);
+  }
   return c.toDataURL("image/png");
 }, input);
 await browser.close();

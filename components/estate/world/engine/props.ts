@@ -45,6 +45,18 @@ function settle(source: THREE.BufferGeometry, matrix: THREE.Matrix4) {
   return g.applyMatrix4(matrix);
 }
 
+/** Texture coordinates in metres for a shell exported without any, face by face. */
+function layFlat(g: THREE.BufferGeometry, metres: number) {
+  const p = g.getAttribute("position"), n = g.getAttribute("normal");
+  const uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    const nx = Math.abs(n.getX(i)), ny = Math.abs(n.getY(i)), nz = Math.abs(n.getZ(i));
+    const [u, v] = ny >= nx && ny >= nz ? [p.getX(i), p.getZ(i)] : nz >= nx ? [p.getX(i), p.getY(i)] : [p.getZ(i), p.getY(i)];
+    uv.set([u / metres, v / metres], i * 2);
+  }
+  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+}
+
 export class Kit {
   private nodes = new Map<string, THREE.Object3D>();
   private dressed = new Map<THREE.Material, THREE.Material>();
@@ -139,6 +151,8 @@ export class Kit {
       if (kit.map && (/^(walnut|paint\.)/.test(source.name) || source.userData.baked_finish === true)) {
         copy.map = kit.map;
         copy.bumpMap = null;
+        copy.normalMap = null;
+        if (base.userData.metres) copy.color.set("#ffffff");
       }
       this.made.push(copy);
       material = copy;
@@ -175,7 +189,9 @@ export class Kit {
       const geometry = mergeGeometries(list, false);
       list.forEach((g) => g.dispose());
       if (!geometry) continue;
-      const mesh = new THREE.Mesh(geometry, this.dress(source, finishes));
+      const finish = this.dress(source, finishes);
+      if (!geometry.getAttribute("uv") && finish.userData.metres) layFlat(geometry, finish.userData.metres);
+      const mesh = new THREE.Mesh(geometry, finish);
       mesh.name = name + " · " + source.name;
       mesh.castShadow = mesh.receiveShadow = true;
       this.made.push(geometry);

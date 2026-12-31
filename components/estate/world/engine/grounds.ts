@@ -82,7 +82,7 @@ function outdoor<M extends THREE.Material>(material: M, shared: Shared, options:
     let fragment = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vGroundsPos;\nuniform float uTime;\nuniform float uPainted;\nuniform sampler2D uShade;\nuniform vec4 uShadeRect;\nuniform sampler2D uMacro;" + (options.house ? "\n// The model joins some indoor joinery to the outside: rooms keep their own light.\nfloat openAir(){ return max(step(7.9, abs(vGroundsPos.x)), max(step(3.02, vGroundsPos.z), step(vGroundsPos.z, -3.02))); }" : "\nfloat openAir(){ return 1.0; }"));
     let colour = "#include <map_fragment>\n";
     // A blade is a photograph of light and dark; its colour is the lawn's.
-    if (options.turf) colour += "diffuseColor.rgb = vec3(0.13, 0.216, 0.05) * (0.45 + 2.6 * dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)));\n";
+    if (options.turf) colour += "diffuseColor.rgb = vec3(0.13, 0.216, 0.05) * (0.72 + 2.6 * dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)));\n";
     // A leaf card seen edge-on is a smear, not a spray: let it go.
     if (options.soft && !options.turf) colour += "diffuseColor.a *= smoothstep(0.06, 0.34, abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))));\n";
     // Surfaces modelled without texture coordinates take the photograph square-on, by

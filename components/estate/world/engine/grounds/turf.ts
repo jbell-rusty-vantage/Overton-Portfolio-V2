@@ -92,7 +92,7 @@ export function raiseTurf(o: { atlas: THREE.Texture; scene: THREE.Object3D; rect
   float grows = texture2D(uLawn, (spot - uLawnRect.xy) * uLawnRect.zw).r;
   float size = aSpot.w * step(0.6, grows) * (1.0 - smoothstep(5.0, 9.4, away));
   float c = cos(aSpot.z), s = sin(aSpot.z);
-  vec3 blade = transformed * vec3(0.21, 0.1, 0.21) * size;
+  vec3 blade = transformed * vec3(0.17, 0.085, 0.17) * size;
   float air = transformed.y * size * 0.014 * sin(uTime * 1.9 + spot.x * 1.3 + spot.y * 0.9);
   transformed = vec3(spot.x + blade.x * c - blade.z * s + air, blade.y - 0.006, spot.y + blade.x * s + blade.z * c);
 }`);

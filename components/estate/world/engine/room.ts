@@ -185,22 +185,23 @@ export function finishes(tier: Tier, scans: Scans | null = null) {
   };
   if (scans) {
     // The photograph takes the place of the painted map; colour, sheen and name stay.
-    const lay = (m: THREE.MeshStandardMaterial, from: Surface, color: string, roughness: number, relief: number) => {
+    const lay = (m: THREE.MeshStandardMaterial, from: Surface, color: string, roughness: number, relief: number, metres: number) => {
       m.map = from.map;
       m.normalMap = from.normal;
       m.normalScale.setScalar(relief);
       m.bumpMap = null;
       m.color.set(color);
       m.roughness = roughness;
+      m.userData.metres = metres;
     };
-    lay(painted.floor, scaled(scans.boards, 2, 1.5), "#d2c0aa", 0.46, 0.9);
-    lay(painted.plaster, scaled(scans.plaster, 2, 2.2), "#ddcfae", 0.94, 0.8);
-    lay(painted.ceiling, scaled(scans.plaster, 2, 2.4), "#ece4d2", 0.96, 0.6);
+    lay(painted.floor, scaled(scans.boards, 2, 1.5), "#d2c0aa", 0.46, 0.9, 1.5);
+    lay(painted.plaster, scaled(scans.plaster, 2, 2.2), "#ddcfae", 0.94, 0.8, 2.2);
+    lay(painted.ceiling, scaled(scans.plaster, 2, 2.4), "#ece4d2", 0.96, 0.6, 2.4);
     const grain = scaled(scans.walnut, 1, 0.7);
-    lay(painted.walnut, grain, "#a87650", 0.4, 0.8);
-    lay(painted.walnutDark, grain, "#74492c", 0.46, 0.8);
-    lay(painted.brick, scaled(scans.brick, 1.4, 0.9), "#4a4038", 1, 1.4);
-    lay(painted.stone, scaled(scans.plaster, 1.1), "#99938a", 0.8, 1.6);
+    lay(painted.walnut, grain, "#a87650", 0.4, 0.8, 0.7);
+    lay(painted.walnutDark, grain, "#74492c", 0.46, 0.8, 0.7);
+    lay(painted.brick, scaled(scans.brick, 1.4, 0.9), "#4a4038", 1, 1.4, 0.9);
+    lay(painted.stone, scaled(scans.plaster, 1.1), "#99938a", 0.8, 1.6, 1);
   }
   return painted;
 }
@@ -935,11 +936,11 @@ export function dressShell(shell: THREE.Object3D, f: Finishes, scans: Scans | nu
     mesh.castShadow = /stair|baluster|newel|handrail|Map table|door|Walnut/i.test(name + mesh.name);
     if (/Walnut/.test(name)) {
       m.map = f.walnut.map;
-      m.color.set(scans ? "#8f5f3e" : "#ffffff");
+      m.color.set(scans ? "#8a684c" : "#ffffff");
       m.roughness = 0.5;
     } else if (/Limewashed plaster|Lime plaster/.test(name)) {
       m.map = (f.plaster as THREE.MeshStandardMaterial).map;
-      m.color.set("#ffffff");
+      m.color.set(scans ? "#ddcfae" : "#ffffff");
       m.roughness = 0.96;
     } else if (/Painted skirting/.test(name)) {
       m.color.set("#8c8d73");
