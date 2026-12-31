@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import entrance from "@/content/library/entrance-delivery.json";
 import type { EstateData } from "@/lib/estate/model";
@@ -82,9 +82,8 @@ function Cabinet({ alt, lazy = false }: { alt: string; lazy?: boolean }) {
 }
 /** Development only: `?entrance=live` draws the scene itself over the south front. */
 const liveEntrance = () =>
-  process.env.NODE_ENV === "development" &&
-  typeof location !== "undefined" &&
-  new URLSearchParams(location.search).get("entrance") === "live";
+  process.env.NODE_ENV === "development" && new URLSearchParams(location.search).get("entrance") === "live";
+const unchanging = () => () => {};
 
 export default function Entrance({
   map,
@@ -105,6 +104,7 @@ export default function Entrance({
   const [index, setIndex] = useState(0);
   const view = views[index];
   const enter = world && index === 0;
+  const live = useSyncExternalStore(unchanging, liveEntrance, () => false);
   const back = world && resume && resume !== "#library" ? resume : "";
   return (
     <>
@@ -116,7 +116,7 @@ export default function Entrance({
         {view.image === "approach" && <SouthFront alt={view.alt} />}
         {view.image === "library" && <Plate name={view.image} alt={view.alt} priority />}
         {view.image === "cabinet" && <Cabinet alt={view.alt} />}
-        {enter && data && liveEntrance() && <EntranceLive data={data} />}
+        {enter && data && live && <EntranceLive data={data} />}
         <div className="ea-hero-shade" />
         <div className="ea-wrap ea-hero-content">
           <div className="ea-hero-copy" aria-live="polite" aria-atomic="true">
