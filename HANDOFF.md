@@ -9,7 +9,8 @@ Branch `claude/travellers-rest-realism`. It adds photographed surfaces, sky and 
 Checks recorded on this branch after the code cleanup:
 
 - Passed: typecheck, lint, 81 domain tests, 5 release-safety tests, docs check and 15 docs tests.
-- Not recorded here: production build, browser suite, asset inventory, physical phones. Add results when they are run. [Known browser test behavior](knowledge/testing-and-performance.md) lists tests that also fail on the earlier main.
+- Passed: production build (`build:local`). Browser suite without `visitor.spec.ts`: 44 of 45 in one run; the mouse-look test failed once and was then repeated on its own.
+- Not recorded here: asset inventory (needs ffprobe, which GitHub's checks install), `visitor.spec.ts` after the cleanup, physical phones. [Known browser test behavior](knowledge/testing-and-performance.md) lists tests that also fail on the earlier main.
 
 Known limits: phones use painted surfaces; the people are hidden behind one setting; the magnolias are weak; flower heads are drawn. The sky, leaves and entrance pictures show other places or are generated, so they are scenery, not historical evidence.
 
