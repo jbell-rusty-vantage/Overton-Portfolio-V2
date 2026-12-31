@@ -18,7 +18,7 @@ const views = [
     action: "Enter the house",
     href: "#entry",
     caption: "The south front",
-    alt: "An interpretive view of the white Federal house in late-afternoon light under an oak canopy.",
+    alt: "An interpretive view of the white Federal house on an October afternoon, its door open at the end of a gravel walk.",
   },
   {
     image: "library",
@@ -40,7 +40,7 @@ const views = [
     action: "Open my portfolio",
     href: "#cabinet",
     caption: "The family cabinet",
-    alt: "A modern laptop and notebook inside a walnut writing cabinet.",
+    alt: "Law books and groups of cloth-bound project volumes in a walnut cabinet beside the mantel.",
   },
 ] as const;
 const destinations = [
@@ -93,10 +93,16 @@ export default function Entrance({
         aria-label="Featured views of the estate"
         aria-roledescription="carousel"
       >
-        <Plate key={view.image} name={view.image} alt={view.alt} priority />
-        {world && index === 0 && data && (process.env.NODE_ENV === "development" && typeof location !== "undefined" && new URLSearchParams(location.search).get("entrance") === "live"
-          ? <EntranceLive data={data} />
-          : <picture><source media="(max-width: 700px)" srcSet={entrance["390"].url} /><img className="ea-live-first-frame" data-ready="true" src={entrance["1440"].url} alt="" aria-hidden="true" fetchPriority="high" /></picture>)}
+        {view.image === "library" ? <Plate key={view.image} name={view.image} alt={view.alt} priority /> : view.image === "cabinet" ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={view.image} className="ea-plate" src={entrance.cabinet.url} width={entrance.cabinet.width} height={entrance.cabinet.height} alt={view.alt} />
+        ) : (
+          <picture key={view.image}>
+            <source media="(max-width: 700px)" srcSet={entrance["390"].url} width={entrance["390"].width} height={entrance["390"].height} />
+            <img className="ea-plate" src={entrance["1440"].url} width={entrance["1440"].width} height={entrance["1440"].height} alt={view.alt} fetchPriority="high" />
+          </picture>
+        )}
+        {world && index === 0 && data && process.env.NODE_ENV === "development" && typeof location !== "undefined" && new URLSearchParams(location.search).get("entrance") === "live" && <EntranceLive data={data} />}
         <div className="ea-hero-shade" />
         <div className="ea-wrap ea-hero-content">
           <div className="ea-hero-copy" aria-live="polite" aria-atomic="true">
@@ -234,11 +240,10 @@ export default function Entrance({
               onClick={() => onEnter?.(false)}
             >
               <div className="ea-card-image">
-                <Plate
-                  name={d.image}
-                  alt=""
-                  size="(max-width: 700px) 94vw, 32vw"
-                />
+                {d.image === "cabinet"
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img className="ea-plate" src={entrance.cabinet.url} width={entrance.cabinet.width} height={entrance.cabinet.height} alt="" loading="lazy" />
+                  : <Plate name={d.image} alt="" size="(max-width: 700px) 94vw, 32vw" />}
               </div>
               <div className="ea-card-body">
                 <p className="ea-overline">{d.category}</p>

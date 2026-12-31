@@ -3,6 +3,7 @@
    inspection and playback; the location hash is the single description of where the
    visitor stands and what they hold, so Back, reload and a shared link all resolve to
    the same room state. Everything selectable in the scene is also a real control here. */
+import entrance from "@/content/library/entrance-delivery.json";
 import {
   useCallback,
   useEffect,
@@ -533,11 +534,11 @@ export default function World({
         role="status"
         aria-hidden={ready || undefined}
         style={{
-          backgroundImage:
-            "url(/travellers-rest/plates/" +
-            (walkIn ? "approach" : route.place === "cabinet" || route.place === "screen" ? "cabinet" : "library") +
-            (narrow ? "-small" : "") +
-            ".webp)",
+          backgroundImage: "url(" + (walkIn
+            ? entrance[narrow ? "390" : "1440"].url
+            : route.place === "cabinet" || route.place === "screen"
+              ? entrance.cabinet.url
+              : "/travellers-rest/plates/library" + (narrow ? "-small" : "") + ".webp") + ")",
         }}
       >
         {!ready && (

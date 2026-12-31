@@ -210,6 +210,7 @@
   object-fit: cover;
 }
 .ea-hero > .ea-plate,
+.ea-hero > picture > .ea-plate,
 .ea-hero-shade {
   position: absolute;
   inset: 0;
@@ -217,9 +218,14 @@
   height: 100%;
   z-index: -2;
 }
-.ea-hero > .ea-plate {
+.ea-hero > .ea-plate,
+.ea-hero > picture > .ea-plate {
   object-position: center 55%;
   animation: ea-plate-in 0.45s ease-out;
+}
+/* The whole house, chimneys to steps, however wide the window. */
+.ea-hero > picture > .ea-plate {
+  object-position: center 38%;
 }
 .ea-hero-shade {
   z-index: -1;
@@ -1417,6 +1423,9 @@
   }
   .ea-hero > .ea-plate {
     object-position: 65% 50%;
+  }
+  .ea-hero > picture > .ea-plate {
+    object-position: center top;
   }
   .ea-hero-shade {
     background: linear-gradient(

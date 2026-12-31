@@ -60,7 +60,7 @@ test("neighbor reports close to their own book and plain view keeps that destina
 test("live entrance and authored tour yield to visitor control", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(office);
-  await expect(page.locator(".ea-live-first-frame")).toHaveAttribute("data-ready", "true", { timeout: 90000 });
+  await expect(page.locator(".ea-hero picture img")).toBeVisible({ timeout: 90000 });
   await page.getByRole("link", { name: "Enter the library", exact: true }).first().click();
   await expect(page.getByLabel(/^The library at Travellers Rest,/)).toHaveAttribute("data-scene", "ready", { timeout: 90000 });
   const tour = page.getByRole("complementary", { name: "Guided visit" });

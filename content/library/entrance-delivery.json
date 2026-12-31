@@ -1,14 +1,26 @@
 {
   "390": {
-    "url": "/media/83ad2924606394c1b3d61f6319081f03cccff21dd3ae6121cec1b2f8c0f3c247/entrance.webp",
-    "sha256": "83ad2924606394c1b3d61f6319081f03cccff21dd3ae6121cec1b2f8c0f3c247",
-    "bytes": 53436,
-    "provenance": "Screenshot of the approved estate engine's approach camera, no repainting."
+    "url": "/media/224f6a831970c307df7d1673e70abe0a92085cdc705620c372ae2824e6e1be35/entrance.webp",
+    "sha256": "224f6a831970c307df7d1673e70abe0a92085cdc705620c372ae2824e6e1be35",
+    "bytes": 202794,
+    "width": 720,
+    "height": 941,
+    "provenance": "Generated with ChatGPT image generation, December 31, 2026, guided by the Library of Congress photograph LC-DIG-highsm-68574 and a view of the live scene. Interpretive, not a photograph."
   },
   "1440": {
-    "url": "/media/79198c2ac5433e0578f32c6fbb4f9984d60c6ba0007901f58e49dbf5d23026f5/entrance.webp",
-    "sha256": "79198c2ac5433e0578f32c6fbb4f9984d60c6ba0007901f58e49dbf5d23026f5",
-    "bytes": 178764,
-    "provenance": "Screenshot of the approved estate engine's approach camera, no repainting."
+    "url": "/media/884445cf2ab0508acbe378744108627e6ecc477455dac5e1f391bffd345a6219/entrance.webp",
+    "sha256": "884445cf2ab0508acbe378744108627e6ecc477455dac5e1f391bffd345a6219",
+    "bytes": 330622,
+    "width": 1672,
+    "height": 941,
+    "provenance": "Generated with ChatGPT image generation, December 31, 2026, guided by the Library of Congress photograph LC-DIG-highsm-68574 and a view of the live scene. Interpretive, not a photograph."
+  },
+  "cabinet": {
+    "url": "/media/5b79813a2ea663f2040b14068908892e5033daffd5f173612fba3b510b61670a/entrance.webp",
+    "sha256": "5b79813a2ea663f2040b14068908892e5033daffd5f173612fba3b510b61670a",
+    "bytes": 131534,
+    "width": 1672,
+    "height": 941,
+    "provenance": "Generated with ChatGPT image generation, December 31, 2026, guided by the live scene's family cabinet and the library plate. Interpretive, not a photograph."
   }
 }
