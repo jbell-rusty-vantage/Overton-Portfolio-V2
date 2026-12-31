@@ -26,7 +26,7 @@
   "sourceState": "Filesystem snapshot; may include uncommitted changes. No deployment or commit claim.",
   "inputs": {
     ".agent-docs/config.json": "66ceb585ef0a2fc5aafddbf4ce2d487932c609df65afc52b83067b94c2a86df0",
-    "HANDOFF.md": "de94bb14ef71502bae27a044a570283ae58aadcf7728501ee0866f0d0feef66f",
+    "HANDOFF.md": "63d96fe8e1a5565f1db7c245fbc2a93a00553c4416db7336959d15742e2d4eb7",
     "docs/operations/release.md": "493b7712873a00e39365f7dedbec81154b14d1d06959d369a51ea7569e06ca13",
     "knowledge/admin-and-drafts.md": "10f5d22cdd0b6a04d8c380742564804a99020ccca11d7e9be44ba8e18d47d2a4",
     "knowledge/asset-pipeline.md": "fe2ef5a34c17f3f2ebaef10f51f4e7b34bcd9eae6702db19a1bb1e0a2b635396",
@@ -50,7 +50,7 @@
     "knowledge/route-compatibility.md": "bac4768e81beab83735f535b5ca6aa6ce10b994af93fcb55478b82dea043de23",
     "knowledge/security-and-privacy.md": "2e3f6f7528314453674f155989ab49852a47e4129cfb604b22733eb1b1f4516b",
     "knowledge/system-overview.md": "249a63671485e2f32337b5bad4ad0bcedcb2b86dbd08fd18d2be2fc761203ff0",
-    "knowledge/testing-and-performance.md": "af344c368846671a8c8ce325c263666120dade79d95005d76d2db3e94df6b609",
+    "knowledge/testing-and-performance.md": "dfcb6734f1d67c2079e781a20597245bc72d1f3f9cc20740a7bba9f0b07e0146",
     "knowledge/travellers-rest-realism.md": "de6eac1d86c760f57ca29df6196272cd5bee1f4ca0d0052cf859e39bd2752883",
     "knowledge/world-runtime.md": "d91d5b33453de30a6c7a0f436df7ca5f9308986cf174f9a4feaaee13f3713a24",
     "package.json": "1f9e708d6e7aa9389d4321cafac285cf9176580f76f4f579ea8f90a2ce4a666d"
@@ -90,7 +90,7 @@
       "knowledge/route-compatibility.md": "bac4768e81beab83735f535b5ca6aa6ce10b994af93fcb55478b82dea043de23",
       "knowledge/security-and-privacy.md": "2e3f6f7528314453674f155989ab49852a47e4129cfb604b22733eb1b1f4516b",
       "knowledge/system-overview.md": "249a63671485e2f32337b5bad4ad0bcedcb2b86dbd08fd18d2be2fc761203ff0",
-      "knowledge/testing-and-performance.md": "af344c368846671a8c8ce325c263666120dade79d95005d76d2db3e94df6b609",
+      "knowledge/testing-and-performance.md": "dfcb6734f1d67c2079e781a20597245bc72d1f3f9cc20740a7bba9f0b07e0146",
       "knowledge/travellers-rest-realism.md": "de6eac1d86c760f57ca29df6196272cd5bee1f4ca0d0052cf859e39bd2752883",
       "knowledge/world-runtime.md": "d91d5b33453de30a6c7a0f436df7ca5f9308986cf174f9a4feaaee13f3713a24",
       "lib/admin/library-use-cases.ts": "28e4968eb0d71970fea1098c0a6fc40fcf44e3c4dec40010840e6e9d6e5dab8a",

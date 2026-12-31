@@ -20,7 +20,7 @@ Use matched browser/device/data cold and warm 2D/world measurements before and a
 The Playwright config starts its own server on port 3077 and refuses to reuse one, so that port must be free. Ask before stopping a server you did not start.
 
 - The six tests in `tests/browser/visitor.spec.ts` also need an office server on port 3078. `npm run admin:local` provides one but uses the configured database. In one run against a throwaway database, three of them (lines 22, 42 and 95) failed because fixture data was missing. They failed the same way on the main branch before the realistic tier was added.
-- "resizing an open book" in [books.spec.ts](../tests/browser/books.spec.ts) and "both editable models load" in `tests/browser/travellers-rest.spec.ts` fail intermittently, also on that earlier main branch.
+- "resizing an open book" in [books.spec.ts](../tests/browser/books.spec.ts) and "both editable models load" in `tests/browser/travellers-rest.spec.ts` fail intermittently, also on that earlier main branch. So does the mouse-look test in `tests/browser/navigation.spec.ts`: 11 of 12 repeats passed there, and 4 of 5 with the phone version.
 
 Compare a failure in these tests with main before treating it as a regression. Do not skip them.
 
