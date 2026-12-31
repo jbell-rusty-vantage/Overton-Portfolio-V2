@@ -240,7 +240,7 @@ export function buildGrounds(options: {
   // A photograph with its relief, or the painted surface.
   const laid = (from: Surface | null, paint: () => THREE.Texture) => (from ? { map: keep(from.map), normalMap: keep(from.normal) } : { map: keep(paint()) });
   const leafy = (withShade: boolean) =>
-    outdoor(new THREE.MeshLambertMaterial({ map: atlas, vertexColors: true, alphaTest: scans ? 0.3 : 0.4, alphaToCoverage: true, side: THREE.DoubleSide }), shared, { wind: true, soft: true, shade: withShade });
+    outdoor(new THREE.MeshLambertMaterial({ map: atlas, vertexColors: true, alphaTest: scans ? 0.3 : 0.4, alphaToCoverage: true, side: THREE.DoubleSide }), shared, { wind: true, soft: true, shade: withShade, fill: scans ? 1.7 : 1 });
   const materials = {
     lawn: outdoor(new THREE.MeshStandardMaterial({ ...laid(scans && scaled(scans.lawn, 2, 3.1), () => lawnTexture(5)), vertexColors: true, roughness: 1 }), shared, { shade: true, macro: true }),
     gravel: outdoor(new THREE.MeshStandardMaterial({ ...laid(scans && scaled(scans.gravel, 2, 1.7), () => gravelTexture(7)), roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), shared, { shade: true }),
@@ -253,7 +253,7 @@ export function buildGrounds(options: {
     plants: leafy(true),
     sign: outdoor(new THREE.MeshStandardMaterial({ map: keep(signTexture()), roughness: 0.7 }), shared, { shade: true }),
   };
-  const meshers = { gravel: new Mesher(), brick: new Mesher(), bark: new Mesher(), near: new Mesher(), far: new Mesher(), plants: new Mesher(), hedge: new Mesher(), plain: new Mesher() };
+  const meshers = { gravel: new Mesher(), brick: new Mesher(), bark: new Mesher(), near: new Mesher(), far: new Mesher(), plants: new Mesher(), hedge: new Mesher(), plain: new Mesher(), soil: new Mesher() };
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, order = 0) => {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = "Grounds · " + name;
@@ -321,7 +321,7 @@ export function buildGrounds(options: {
 
   // ── Trees ──
   const trees = treesFor(tier);
-  for (const t of trees) growTree(t, { bark: meshers.bark, leaves: t.detail === 2 ? meshers.far : meshers.near, shade, keepOut }, high ? 1 : 0.55);
+  for (const t of trees) growTree(t, { bark: meshers.bark, leaves: t.detail === 2 ? meshers.far : meshers.near, shade, keepOut }, high ? 1 : 0.55, !!scans);
 
   // ── Hedges, beds and foundation planting ──
   const box = tone("#e4ecd0");
@@ -333,6 +333,17 @@ export function buildGrounds(options: {
   const white: RGB = [1, 1, 1];
   const leafTone = tone("#7c9a52", 1.6);
   for (const [x0, x1, z0, z1] of beds) {
+    if (scans) {
+      // Dug earth: raised a little toward the middle, crumbled, and uneven at its edge.
+      const m = meshers.soil, nx = 14, nz = Math.round((z1 - z0) / 0.14), grid: number[] = [];
+      for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+        const u = i / nx, v = j / nz, rim = Math.min(1, Math.min(u, 1 - u) * 5, Math.min(v, 1 - v) * (z1 - z0) * 2.4), edge = 1 - rim;
+        const x = x0 + u * (x1 - x0) + (rand() - 0.5) * 0.07 * edge, z = z0 + v * (z1 - z0) + (rand() - 0.5) * 0.07 * edge;
+        grid.push(m.vertex(x, 0.012 + rim * (0.05 + rand() * 0.035), z, 0, 1, 0, x / 0.9, z / 0.9, [0.8 + rand() * 0.4, 0.8 + rand() * 0.36, 0.8 + rand() * 0.34]));
+      }
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; m.quad(a + grid[0], a + nx + 1 + grid[0], a + nx + 2 + grid[0], a + 1 + grid[0]); }
+      continue;
+    }
     const m = meshers.plain;
     const a = m.vertex(x0, 0.02, z1, 0, 1, 0, 0, 0, soil),
       b = m.vertex(x1, 0.02, z1, 0, 1, 0, 0, 0, soil),
@@ -355,7 +366,7 @@ export function buildGrounds(options: {
       const h = 0.36 + middle * 0.26 + rand() * 0.14;
       tuft(plants, x, 0.02, z, h * (1.05 + rand() * 0.4), h, rand() * 3, cell, white, 0.5);
     }
-    for (let i = 0; i < (scans ? 46 : 6); i++) flat(plants, x0 + rand() * (x1 - x0), 0.03 + (scans ? i * 0.0006 : 0), z0 + rand() * (z1 - z0), 0.9, rand() * 6, scans && i % 3 === 0 ? "litter" : "cover", white);
+    for (let i = 0; i < (scans ? 46 : 6); i++) flat(plants, x0 + rand() * (x1 - x0), (scans ? 0.1 : 0.03) + (scans ? i * 0.0006 : 0), z0 + rand() * (z1 - z0), 0.9, rand() * 6, scans && i % 3 === 0 ? "litter" : "cover", white);
     const cx = (x0 + x1) / 2,
       cz = (z0 + z1) / 2;
     for (let i = 0; i < 3; i++) tuft(plants, cx + (rand() - 0.5) * 0.3, 0.02, cz + (rand() - 0.5) * 0.2, 1.1, 1.15, rand() * 3, "meadow", white, 1.1, 3);
@@ -508,6 +519,12 @@ export function buildGrounds(options: {
   emit("garden plants", meshers.plants, materials.plants, true);
   emit("hedges", meshers.hedge, materials.hedge);
   emit("joinery", meshers.plain, materials.plain);
+  if (scans && meshers.soil.triangles) {
+    const earth = outdoor(new THREE.MeshStandardMaterial({ ...laid(scaled(scans.gravel, 2, 0.9), () => gravelTexture(7)), color: "#5c4331", vertexColors: true, roughness: 1 }), shared, { shade: true, fill: 0.9 });
+    earth.normalScale.setScalar(2.2);
+    const mesh = emit("soil", meshers.soil, earth)!;
+    mesh.geometry.computeVertexNormals();
+  }
   add("sign", signFace, materials.sign);
   count.people = people?.triangles ?? 0;
   root.userData.triangles = count;
@@ -525,7 +542,7 @@ export function buildGrounds(options: {
   for (const o of root.children)
     if (o instanceof THREE.Mesh && o !== turf?.mesh && !/sky|far woods/.test(o.name)) {
       receivers.push(o);
-      if (!/lawn|gravel/.test(o.name)) casters.push(o);
+      if (!/lawn|gravel|soil/.test(o.name)) casters.push(o);
     }
   people?.group.traverse((o) => { if (o instanceof THREE.SkinnedMesh) { casters.push(o); receivers.push(o); } });
   const envelope: { mesh: THREE.Mesh; cast: boolean }[] = [];

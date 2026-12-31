@@ -168,7 +168,7 @@ type Out = { bark: Mesher; leaves: Mesher; shade: ShadePainter | null; keepOut: 
 type Palette = { bark: RGB; leaf: RGB; turn: RGB[]; turning: number; cell: Cell[]; gain: number };
 const G = 1.75; // The atlas is painted mid-grey; this brings a leaf colour back to itself.
 const palettes: Record<Tree["kind"], Palette> = {
-  magnolia: { bark: tone("#a8a296"), leaf: tone("#2f4e26", G), turn: [tone("#46682f", G)], turning: 0.25, cell: ["magnolia"], gain: 1 },
+  magnolia: { bark: tone("#a8a296"), leaf: tone("#3f6332", G), turn: [tone("#5d8040", G)], turning: 0.25, cell: ["magnolia"], gain: 1 },
   oak: { bark: tone("#8a7c6c"), leaf: tone("#4f6a26", G), turn: [tone("#8a6a2c", G), tone("#9a5a2a", G)], turning: 0.45, cell: ["broadA", "broadB"], gain: 1 },
   hackberry: { bark: tone("#aaa496"), leaf: tone("#6c8228", G), turn: [tone("#c2a02c", G), tone("#d8b83a", G)], turning: 0.62, cell: ["broadA", "broadB"], gain: 1 },
   maple: { bark: tone("#978a7a"), leaf: tone("#8a8a2a", G), turn: [tone("#d27a22", G), tone("#bf4a24", G), tone("#d8a02c", G)], turning: 0.8, cell: ["palmate", "broadB"], gain: 1 },
@@ -303,9 +303,101 @@ function broadleaf(t: Tree, out: Out, quality: number) {
   }
 }
 
+/** A broadleaved tree for the photographed grounds. The trunk runs on up through the crown
+    and gives off limbs along its way; limbs divide, and every division carries its own
+    pad of leaves, lit as a rounded mass of its own. Sky shows between the pads. */
+function spreading(t: Tree, out: Out) {
+  const rand = seeded(t.seed * 7 + 3);
+  const P = palettes[t.kind];
+  const ground = terrain(t.x, t.z), R = trunkRadius(t), small = t.kind === "dogwood";
+  const fork = t.h * (small ? 0.24 : t.kind === "oak" ? 0.22 : 0.27);
+  const ry = (t.h - fork) * 0.52;
+  const crown: Crown = { cx: t.x, cy: ground + t.h - ry, cz: t.z, rx: t.r, ry };
+  const near = t.detail === 0, far = t.detail === 2;
+  const segs = near ? 14 : far ? 5 : 8;
+  // Hold a point inside the crown's outline.
+  const within = (p: THREE.Vector3, k: number) => {
+    const dx = (p.x - crown.cx) / crown.rx, dy = (p.y - crown.cy) / crown.ry, dz = (p.z - crown.cz) / crown.rx, d = Math.hypot(dx, dy, dz) / k;
+    if (d > 1) p.set(crown.cx + (dx / d) * crown.rx, crown.cy + (dy / d) * crown.ry, crown.cz + (dz / d) * crown.rx);
+    return p;
+  };
+  const lean = rand() * 6.3, bow = t.h * (small ? 0.05 : 0.022);
+  const spine = (k: number) => new THREE.Vector3(
+    t.x + Math.sin(lean) * bow * Math.sin(k * 3.4) + Math.sin(lean * 3) * bow * 0.5 * Math.sin(k * 7.3),
+    ground + k * t.h * 0.86,
+    t.z + Math.cos(lean) * bow * Math.sin(k * 3.1) + Math.cos(lean * 2) * bow * 0.5 * Math.sin(k * 6.7),
+  );
+  const girth = (k: number) => R * (k < fork / t.h ? 1 - 0.22 * (k / (fork / t.h)) : 0.78 * Math.pow(1 - (k - fork / t.h) / (1.02 - fork / t.h), 0.85));
+  const stem = [0.006, 0.02, 0.045, 0.09, 0.16, 0.24, 0.34, 0.46, 0.6, 0.76, 0.98];
+  const start = out.bark.pos.length / 3;
+  tube(out.bark, [new THREE.Vector3(t.x, ground - 0.2, t.z), ...stem.map(spine)], [R * 1.75, R * 1.5, R * 1.22, R * 1.06, ...stem.slice(3).map(girth)], segs, [0.5, 0.62, 0.78, 0.9, 1, 1, 0.95, 0.9, 0.86, 0.82, 0.8, 0.8].map((k) => scale(P.bark, k)));
+  // Roots spread at the foot, and the bole is never quite round.
+  for (let i = start; i < out.bark.pos.length / 3; i++) {
+    const y = out.bark.pos[i * 3 + 1] - ground;
+    if (y > fork) continue;
+    const c = spine(Math.max(0, y / (t.h * 0.86))), dx = out.bark.pos[i * 3] - c.x, dz = out.bark.pos[i * 3 + 2] - c.z, a = Math.atan2(dx, dz);
+    const foot = Math.max(0, 1 - y / (R * 3.2));
+    const k = 1 + 0.05 * Math.sin(a * 3 + y * 0.7 + t.seed) + 0.03 * Math.sin(a * 5 - y * 1.6) + foot * foot * 0.42 * Math.max(0, Math.sin(a * 5 + t.seed));
+    out.bark.pos[i * 3] = c.x + dx * k;
+    out.bark.pos[i * 3 + 2] = c.z + dz * k;
+  }
+  if (out.shade) {
+    const top = spine(fork / (t.h * 0.86)), sx = SHADE.x * fork, sz = SHADE.z * fork;
+    out.shade.shape([[t.x - R, t.z], [t.x + R, t.z], [top.x + sx + R * 0.8, top.z + sz], [top.x + sx - R * 0.8, top.z + sz]], 0.55, 0.1);
+  }
+  const size = small ? 0.62 : near ? 1.12 : far ? 0.36 * t.r : 1.6;
+  const pad = (at: THREE.Vector3, reach: number, count: number) => {
+    const mass: Crown = { cx: at.x, cy: at.y - reach * 0.25, cz: at.z, rx: reach * 1.05, ry: reach * 0.8 };
+    for (let i = 0; i < count; i++) {
+      const az = rand() * 6.283, el = Math.asin(-0.35 + rand() * 1.35), k = 0.45 + Math.pow(rand(), 0.55) * 0.6;
+      leafCard(out, t, P, rand, mass.cx + Math.cos(el) * Math.sin(az) * mass.rx * k, mass.cy + Math.sin(el) * mass.ry * k, mass.cz + Math.cos(el) * Math.cos(az) * mass.rx * k, size * (0.75 + rand() * 0.5), mass, ground);
+    }
+  };
+  const limbs = far ? 5 : small ? 7 : near ? 10 : 8, forks = far ? 1 : near ? 4 : 3;
+  const reach = (small ? 0.34 : far ? 0.44 : 0.3) * t.r, cards = far ? 5 : near ? 15 : 9;
+  let az = rand() * 6.3;
+  for (let i = 0; i < limbs; i++) {
+    az += 2.4 + (rand() - 0.5) * 0.5;
+    const up = i / (limbs - 1), k = (fork / t.h) * 0.98 + up * 0.5, from = spine(k / 0.86), r0 = Math.min(girth(k / 0.86) * 0.86, R * (0.52 - up * 0.26));
+    const rise = small ? 0.35 + up * 0.5 : 0.42 + up * 0.62 + (rand() - 0.5) * 0.2, long = t.r * (1.08 - up * 0.34) * (0.9 + rand() * 0.2);
+    const heading = new THREE.Vector3(Math.sin(az), 0, Math.cos(az));
+    const pts = [from.clone()];
+    const steps = far ? 3 : near ? 7 : 5;
+    for (let j = 1; j <= steps; j++) {
+      const q = j / steps;
+      const p = from.clone().addScaledVector(heading, long * q);
+      // Limbs leave the trunk steeply, then arch over under their own weight.
+      p.y += long * rise * (1.45 * q - 0.55 * q * q);
+      if (j < steps || near) p.add(new THREE.Vector3((rand() - 0.5) * 0.09 * long, (rand() - 0.5) * 0.06 * long, (rand() - 0.5) * 0.09 * long));
+      pts.push(within(p, 0.86));
+    }
+    const radii = pts.map((_, j) => r0 * Math.pow(1 - j / (pts.length + 0.4), 0.9) + 0.012);
+    // The collar where a limb swells out of the trunk.
+    radii[0] = r0 * 1.35;
+    tube(out.bark, pts, radii, Math.max(4, segs - 5), scale(P.bark, 0.84));
+    pad(pts[pts.length - 1], reach * (0.9 + rand() * 0.3), cards);
+    for (let b = 0; b < forks; b++) {
+      const j = Math.min(pts.length - 2, 1 + Math.floor(((b + 0.5) / forks) * (pts.length - 1))), base = pts[j], side = b % 2 ? 1 : -1;
+      const turn = az + side * (0.6 + rand() * 0.5), l = long * (0.34 + rand() * 0.22) * (1 - b * 0.05);
+      const mid = base.clone().add(new THREE.Vector3(Math.sin(turn) * l * 0.5, l * (0.3 + rand() * 0.2), Math.cos(turn) * l * 0.5));
+      const end = within(base.clone().add(new THREE.Vector3(Math.sin(turn + side * 0.2) * l, l * (0.42 + rand() * 0.4), Math.cos(turn + side * 0.2) * l)), 0.92);
+      tube(out.bark, [base.clone(), mid, end], [radii[j] * 0.66, radii[j] * 0.42, 0.016], near ? 5 : 3, scale(P.bark, 0.74));
+      pad(end, reach * (0.75 + rand() * 0.4), Math.round(cards * 0.9));
+      if (near) for (let w = 0; w < 2; w++) {
+        const a = turn + (rand() - 0.5) * 2.4, s = l * (0.3 + rand() * 0.25), tip = within(mid.clone().add(new THREE.Vector3(Math.sin(a) * s, s * (0.3 + rand() * 0.6), Math.cos(a) * s)), 0.95);
+        tube(out.bark, [mid.clone(), tip], [radii[j] * 0.26, 0.01], 3, scale(P.bark, 0.66));
+        pad(tip, reach * 0.5, 5);
+      }
+    }
+  }
+  const crest = spine(1);
+  pad(crest, reach * 1.15, Math.round(cards * 1.4));
+  for (let i = 0; i < (far ? 2 : 4); i++) pad(within(crest.clone().add(new THREE.Vector3((rand() - 0.5) * t.r * 0.9, -rand() * ry * 0.5, (rand() - 0.5) * t.r * 0.9)), 0.95), reach * 0.8, cards);
+}
+
 /** Magnolia, tulip poplar, red cedar: one leader with whorls of side branches, the
     species told apart by where the crown starts and how its width runs with height. */
-function leader(t: Tree, out: Out, quality: number) {
+function leader(t: Tree, out: Out, quality: number, natural = false) {
   const rand = seeded(t.seed);
   const P = palettes[t.kind];
   const ground = terrain(t.x, t.z);
@@ -359,7 +451,7 @@ function leader(t: Tree, out: Out, quality: number) {
       const to = new THREE.Vector3(from.x + Math.sin(az) * len, from.y + len * lift * (1 - k * 0.5) - (t.kind === "magnolia" ? len * 0.1 : 0), from.z + Math.cos(az) * len);
       if (t.kind !== "cedar" && len > 1.2) {
         const pts = limb(rand, from, to, 3, 0.1, 0.15);
-        tube(out.bark, pts, taper(pts.length, Math.max(0.035, R * 0.42 * (1 - k * 0.8)), 0.02), t.detail === 0 && quality >= 1 ? 4 : 3, scale(P.bark, 0.8));
+        tube(out.bark, pts, taper(pts.length, Math.max(0.035, R * 0.42 * (1 - k * 0.8)), 0.02), t.detail === 0 && quality >= 1 ? 4 : 3, scale(P.bark, natural ? 0.34 : 0.8));
       }
       // Leaves crowd the outer part of each branch.
       const clusters = Math.max(1, Math.round((len * 0.85) / (size * 0.55)));
@@ -377,11 +469,12 @@ function leader(t: Tree, out: Out, quality: number) {
   for (let j = 0; j < 4; j++) leafCard(out, t, P, rand, t.x + (rand() - 0.5) * 0.6, ground + t.h - 0.3 - rand() * 0.6, t.z + (rand() - 0.5) * 0.6, size * 0.8, crown, ground);
 }
 
-export function growTree(t: Tree, out: Out, quality: number) {
+export function growTree(t: Tree, out: Out, quality: number, natural = false) {
+  if (natural && !["magnolia", "cedar", "poplar"].includes(t.kind)) return spreading(t, out);
   // The magnolias by the house keep all their leaves on the compact tier too: thinned
   // further, their whorled branches show through.
-  if (t.kind === "magnolia" && t.detail === 0) leader(t, out, 1);
-  else if (t.kind === "magnolia" || t.kind === "cedar" || t.kind === "poplar") leader(t, out, quality);
+  if (t.kind === "magnolia" && t.detail === 0) leader(t, out, 1, natural);
+  else if (t.kind === "magnolia" || t.kind === "cedar" || t.kind === "poplar") leader(t, out, quality, natural);
   else broadleaf(t, out, quality);
 }
 
