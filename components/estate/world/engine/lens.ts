@@ -7,7 +7,7 @@ import * as THREE from "three";
 const vertex = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
 const depthTools = `
 uniform sampler2D tDepth; uniform vec2 uNearFar; uniform vec2 uHalf; varying vec2 vUv;
-float viewDepth(vec2 uv){ float d = texture2D(tDepth, uv).r; return uNearFar.x * uNearFar.y / (uNearFar.y - d * (uNearFar.y - uNearFar.x)); }
+float viewDepth(vec2 uv){ float d = textureLod(tDepth, uv, 0.0).r; return uNearFar.x * uNearFar.y / (uNearFar.y - d * (uNearFar.y - uNearFar.x)); }
 vec3 viewAt(vec2 uv){ float z = viewDepth(uv); return vec3((uv * 2.0 - 1.0) * uHalf * z, -z); }`;
 
 const occlusion = `${depthTools}
@@ -58,7 +58,7 @@ void main(){
   for (int x = 0; x < 4; x++) for (int y = 0; y < 4; y++) {
     vec2 at = vUv + (vec2(float(x), float(y)) - 1.5) * uTexel;
     float w = exp(-abs(viewDepth(at) - z) / (0.02 * z + 0.004)) + 0.0001;
-    shade += texture2D(tShade, at).r * w; total += w;
+    shade += textureLod(tShade, at, 0.0).r * w; total += w;
   }
   shade = mix(1.0, shade / total, uShade * smoothstep(0.55, 0.95, z) * (1.0 - smoothstep(35.0, 58.0, z)));
   // Shaded corners stay a little warm, as bounced light does.

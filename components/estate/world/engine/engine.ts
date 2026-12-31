@@ -165,6 +165,7 @@ export class Engine {
   private disposers: (() => void)[] = [];
   private clock = 0;
   private fps = { frames: 0, slow: 0 };
+  private crawl = 0;
   /** The visitor's hand on the held book, and the manners of the shelved ones. */
   private hold = new BookHold(this.camera, () => this.size);
   private shelf = new ShelfCare(this.scene);
@@ -1374,6 +1375,13 @@ export class Engine {
       // Protect the frame rate on slower graphics: give up resolution, never motion.
       this.fps.frames++;
       if (dt > 0.03) this.fps.slow++;
+      // A renderer this slow (no graphics card, say) cannot wait for the count below:
+      // pages must turn in step with the visitor.
+      this.crawl = dt > 0.075 ? this.crawl + 1 : 0;
+      if (this.crawl >= 10 && this.lens?.enabled) {
+        this.lens.enabled = false;
+        this.o.canvas.setAttribute("data-lens", "off");
+      }
       if (this.fps.frames >= 90) {
         // A third of recent frames missed their slot: render fewer pixels. The words on
         // an open page are DOM and stay sharp whatever the canvas resolution.
