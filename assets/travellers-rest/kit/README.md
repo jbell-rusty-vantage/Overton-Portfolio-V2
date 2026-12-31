@@ -30,9 +30,9 @@ BLENDER="/c/Users/Pinda/AppData/Local/Programs/Blender/blender-5.2.2-windows-x64
 node scripts/pack-kit.mjs
 
 # 3. Check the contract
-npx tsx --test tests/kit.test.ts
+pnpm exec tsx --test tests/kit.test.ts
 
-# 4. Export the code-built interior from the running office preview (npm run admin:local, port 3078)
+# 4. Export the code-built interior from the running office preview (pnpm run admin:local, port 3078)
 node scripts/export-room.mjs
 
 # 5. Assemble the whole library as one Blender scene and render two stills
@@ -100,7 +100,7 @@ The table below is a historical inventory. The second pass adds authored `room.s
 
 `desk.study` is an empty root with `desk.study.stand`, `.paper`, `.fittings` and `.chest-books`. The paper faces house +X at `[-7.375, 1.64, 2.53]`, measures 0.64 × 0.55 m, and stays inside the former display niche. Its ledge spans house Z 2.205–2.855, leaving neighboring project spines exposed. The engine's printed index is a 0.58 × 0.47 m plane at X −7.370. Films open in a large native viewer; no moving picture runs on the paper in the room.
 
-`room_assets.py → build_study()` is shared by the full build and the scoped `replace_study.py` script. Run Blender with `--background --python-exit-code 1 --python assets/travellers-rest/kit/replace_study.py`, then `npm run kit:pack`. The scoped script backs up the source before the first replacement and preserves unrelated geometry and baked lighting. `node scripts/capture-folio-plate.mjs` refreshes the two cabinet loading/fallback pictures from the current local preview; it does not write to PostgreSQL.
+`room_assets.py → build_study()` is shared by the full build and the scoped `replace_study.py` script. Run Blender with `--background --python-exit-code 1 --python assets/travellers-rest/kit/replace_study.py`, then `pnpm run kit:pack`. The scoped script backs up the source before the first replacement and preserves unrelated geometry and baked lighting. `node scripts/capture-folio-plate.mjs` refreshes the two cabinet loading/fallback pictures from the current local preview; it does not write to PostgreSQL.
 
 Both final GLBs validate with zero errors/warnings; all six kit contracts pass. Reopening the source found no missing textures and confirmed that 61 unrelated objects retained their geometry, transforms and materials. [Asset render](../../../docs/travellers-rest-review/kit/viewing-folio.png) · [Cabinet fit](../../../docs/travellers-rest-review/kit/viewing-folio-cabinet.png) · [Integrated qualification](../../../docs/BOOKS_AND_VIEWING_FOLIO.md).
 

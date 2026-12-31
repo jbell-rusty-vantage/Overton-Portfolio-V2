@@ -351,7 +351,7 @@ Searchable OKF documentation
 Portable policy contracts, native browser journeys and documentation safety fixtures.
 
 **Enter:** [`tests/release-paths.test.ts`](../../tests/release-paths.test.ts), [`tests/release-safety.test.mjs`](../../tests/release-safety.test.mjs), [`tests/browser/compatibility.spec.ts`](../../tests/browser/compatibility.spec.ts), [`tests/docs/navigation.test.mjs`](../../tests/docs/navigation.test.mjs)
-**Interface:** npm test; npm run test:safety; npm run test:browser; npm run docs:test
+**Interface:** pnpm test; pnpm run test:safety; pnpm run test:browser; pnpm run docs:test
 **Package:** not a standalone package
 **Export subpaths:** none declared. Declared metadata; build outputs are not read.
 **Declared internal package dependencies:** none declared

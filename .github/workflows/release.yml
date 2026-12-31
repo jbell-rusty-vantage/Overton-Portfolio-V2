@@ -16,21 +16,22 @@ jobs:
       PORTRAIT_VOICE_ENABLED: '0'
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # version comes from package.json "packageManager"
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-          cache: npm
+          cache: pnpm
       - name: Install media inspection tools
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg
-      - run: npm ci
-      - run: npx next typegen
-      - run: npm run release:check
-      - run: npm run docs:check
-      - run: npm run docs:test
-      - run: npx playwright install --with-deps chrome
-      - run: npm run test:admin
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec next typegen
+      - run: pnpm run release:check
+      - run: pnpm run docs:check
+      - run: pnpm run docs:test
+      - run: pnpm exec playwright install --with-deps chrome
+      - run: pnpm run test:admin
       - name: Record browser graphics profile
         run: |
           node --input-type=module <<'JS'
@@ -46,10 +47,10 @@ jobs:
           } finally { await browser.close(); }
           JS
       # Native scene gestures and frame timing require the recorded workstation GPU
-      # qualification (npm run test:browser); the hosted runner renders in software.
+      # qualification (pnpm run test:browser); the hosted runner renders in software.
       - name: Portable browser checks
         run: >-
-          npm run test:browser -- tests/browser/library.spec.ts tests/browser/compatibility.spec.ts
+          pnpm run test:browser tests/browser/library.spec.ts tests/browser/compatibility.spec.ts
           --reporter=line --max-failures=1
       - uses: actions/upload-artifact@v4
         if: always()

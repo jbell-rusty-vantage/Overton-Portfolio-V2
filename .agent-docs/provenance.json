@@ -25,9 +25,9 @@
   },
   "sourceState": "Filesystem snapshot; may include uncommitted changes. No deployment or commit claim.",
   "inputs": {
-    ".agent-docs/config.json": "17d1943be8ce707c100d37732c8a8c7ed8a54811313feb7644a3e347154f3905",
+    ".agent-docs/config.json": "02bb399a7d2e2476a028d71543d86362e6895da73a8137a92bc589164c999b22",
     "HANDOFF.md": "12ba55127ce664a72e9f3b5255a195fdcf51dd51b9c6508d4c024662dec0c330",
-    "docs/operations/release.md": "493b7712873a00e39365f7dedbec81154b14d1d06959d369a51ea7569e06ca13",
+    "docs/operations/release.md": "846b8d1f2e2f9fe77e1ca52986b015552a50789dfeb8843848b7c9f2bf3ca173",
     "knowledge/admin-and-drafts.md": "10f5d22cdd0b6a04d8c380742564804a99020ccca11d7e9be44ba8e18d47d2a4",
     "knowledge/asset-pipeline.md": "943af744c0a1c7852e6eefd1f94172ab5fc91a99716bc8a67db74d8a16b0da93",
     "knowledge/authoring-tools.md": "e9b3719c3bda752f137a96bf6ff635c041e80be14e0fd4d581f0e394cadb1f17",
@@ -41,7 +41,7 @@
     "knowledge/future-worlds.md": "d026e15e5388b9d6b055ac2eebd7ae4b82c0b230ab23e2f3ad96bfe579e1e91a",
     "knowledge/historical-evidence.md": "a161536d37d5588666edfcf2bbbb2c3e88834bdfd13f0074f8725495c9a7fde1",
     "knowledge/integrations-and-environments.md": "4afe37c91dee8583d0c31c237f9d3e6d8d360e3739e3f4273cf3160731733eab",
-    "knowledge/local-development.md": "03e671da2241152d212e809482ed0fb5aff5ee9cc706c09d36c759713f568ab2",
+    "knowledge/local-development.md": "e8a3bd12f1ba0804d845f6512f9212076c1d304650e295fc383d1186e6f5b845",
     "knowledge/navigation-and-bookmarks.md": "9a38c2b49e4ede89e98c8383f741a62311d5f6d229ca6da476110b779cfad387",
     "knowledge/portrait-text.md": "b86d86cd089a8ac43fba6e8dcb6e69c2487896f8089b4c8e3c526af58922a099",
     "knowledge/portrait-voice.md": "e19a7df15c3d44c20236e74dfc5496e7bda00edf8349bc853e0f66927aa21bd7",
@@ -52,7 +52,7 @@
     "knowledge/system-overview.md": "249a63671485e2f32337b5bad4ad0bcedcb2b86dbd08fd18d2be2fc761203ff0",
     "knowledge/testing-and-performance.md": "d8a9b77269578122549ca1af3d0b301528962281c44d7b8aa4f57f4b2523db95",
     "knowledge/world-runtime.md": "1a41aa156e94b777e55c443a10a2637849825ceb545b7ee42be02ee8d37dc340",
-    "package.json": "1f9e708d6e7aa9389d4321cafac285cf9176580f76f4f579ea8f90a2ce4a666d"
+    "package.json": "172f5208494a82279b9b732fbbbb7a9c7542b97ddc3e0a4ccb3f934df61ebd93"
   },
   "knowledge": {
     "inputs": {
@@ -77,7 +77,7 @@
       "knowledge/future-worlds.md": "d026e15e5388b9d6b055ac2eebd7ae4b82c0b230ab23e2f3ad96bfe579e1e91a",
       "knowledge/historical-evidence.md": "a161536d37d5588666edfcf2bbbb2c3e88834bdfd13f0074f8725495c9a7fde1",
       "knowledge/integrations-and-environments.md": "4afe37c91dee8583d0c31c237f9d3e6d8d360e3739e3f4273cf3160731733eab",
-      "knowledge/local-development.md": "03e671da2241152d212e809482ed0fb5aff5ee9cc706c09d36c759713f568ab2",
+      "knowledge/local-development.md": "e8a3bd12f1ba0804d845f6512f9212076c1d304650e295fc383d1186e6f5b845",
       "knowledge/navigation-and-bookmarks.md": "9a38c2b49e4ede89e98c8383f741a62311d5f6d229ca6da476110b779cfad387",
       "knowledge/portrait-text.md": "b86d86cd089a8ac43fba6e8dcb6e69c2487896f8089b4c8e3c526af58922a099",
       "knowledge/portrait-voice.md": "e19a7df15c3d44c20236e74dfc5496e7bda00edf8349bc853e0f66927aa21bd7",
@@ -123,7 +123,7 @@
   "semantic": {
     "inputs": {
       ".agent-docs/cli.mjs": "5c1f7a749fddb002ddb2289534d038a69d4011093a0256a1d58677949fec1909",
-      ".agent-docs/modules.json": "1fb0f9203d7604f17a7804c1ab87a696f99fc4fa32ad74f90ae0b2caecf9da30",
+      ".agent-docs/modules.json": "eac256c708e786ab79ed14fe44a38082070964df2173d40ccb1beb9658c2df20",
       "app/page.tsx": "080e7a9f5972c7c7204115db5795ee83fe0d6444ca740cdfc280611ff3748781",
       "components/estate/world/engine/controller.ts": "8deeae217686b95a86acf30da544114b2e6632f0c4c4b1f77e607b92f063e5dc",
       "components/estate/world/engine/engine.ts": "e2a6d4289f1d944bc066cbbd11a76b184242f7eb6002d59e3f33c9301a56702d",

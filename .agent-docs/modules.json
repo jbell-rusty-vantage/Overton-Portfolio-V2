@@ -376,7 +376,7 @@
         "tests/browser/navigation.spec.ts"
       ],
       "interface": [
-        "npm test; npm run test:safety; npm run test:browser; npm run docs:test"
+        "pnpm test; pnpm run test:safety; pnpm run test:browser; pnpm run docs:test"
       ],
       "constraints": [
         "Workstation GPU and hosted release proof are separate from portable CI."

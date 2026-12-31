@@ -1,0 +1,7 @@
+# Single-package repo; this file only carries pnpm settings.
+# Dependencies allowed to run install scripts (pnpm blocks all others by default).
+allowBuilds:
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true
+  unrs-resolver: true
