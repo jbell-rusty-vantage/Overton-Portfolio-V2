@@ -20,7 +20,34 @@ await Promise.all(Object.entries(surfaces).flatMap(([name, [id, grade]]) => [
   grade(sharp(from + "/" + id + "_diff_2k.jpg").resize(1024)).webp({ quality: 80 }).toFile(out + name + ".webp"),
   sharp(from + "/" + id + "_nor_gl_2k.jpg").resize(1024).webp({ quality: 82 }).toFile(out + name + "-normal.webp"),
 ]));
-const sky = from + "/autumn_park.jpg", { width, height } = await sharp(sky).metadata();
+const photo = from + "/autumn_park.jpg", { width, height } = await sharp(photo).metadata();
+// The photograph's own thicket is grown along its horizon, over a sports field's fences,
+// a house and a mast. Pixel positions belong to the 8192-pixel original.
+const patch = async ([x, y, w, h], [left, top, wide, tall], { flip = false, light = 1, hue = 0, edge = [60, 40] } = {}) => {
+  let grown = sharp(photo).extract({ left: x, top: y, width: w, height: h }).resize(wide, tall, { fit: "fill" }).modulate({ brightness: light, hue });
+  if (flip) grown = grown.flop();
+  const rgb = await grown.removeAlpha().raw().toBuffer(), rgba = Buffer.alloc(wide * tall * 4);
+  const ramp = (d, over) => Math.min(1, Math.max(0, d / over));
+  for (let j = 0; j < tall; j++) for (let i = 0; i < wide; i++) {
+    const at = j * wide + i;
+    // An uneven upper edge, so that no straight line shows where the growth ends.
+    const rough = 16 * Math.sin(i / 23) + 11 * Math.sin(i / 9.1 + 2) + 6 * Math.sin(i / 3.7);
+    rgb.copy(rgba, at * 4, at * 3, at * 3 + 3);
+    rgba[at * 4 + 3] = 255 * ramp(left === 0 ? wide : i, edge[0]) * ramp(left + wide === width ? wide : wide - 1 - i, edge[0]) * ramp(j - (edge[1] ? 30 + rough : 0), edge[1] || 60) * ramp(tall - 1 - j, 14);
+  }
+  return { input: rgba, raw: { width: wide, height: tall, channels: 4 }, left, top };
+};
+const thicket = [2960, 1850, 1000, 240];
+const growth = await Promise.all([
+  patch([5480, 1380, 480, 710], [6480, 1380, 480, 710], { edge: [70, 0] }),
+  patch(thicket, [6050, 1890, 640, 200], { flip: true, light: 0.7, hue: 18 }),
+  patch(thicket, [2150, 1845, 1000, 236]),
+  patch(thicket, [1330, 1850, 960, 226], { flip: true, light: 0.86, hue: 22 }),
+  patch(thicket, [560, 1862, 900, 214], { light: 0.8, hue: 30 }),
+  patch(thicket, [0, 1868, 720, 206], { flip: true, light: 0.88, hue: 14 }),
+  patch(thicket, [7560, 1868, 632, 206], { light: 0.88, hue: 14 }),
+]);
+const sky = await sharp(photo).composite(growth).jpeg({ quality: 95 }).toBuffer();
 await sharp(sky).extract({ left: 0, top: 0, width, height: Math.round(height * 0.56) }).resize(6144).modulate({ saturation: 0.86 }).webp({ quality: 78 }).toFile(out + "sky.webp");
 await sharp(sky).resize(512).webp({ quality: 85 }).toFile(out + "sky-light.webp");
 

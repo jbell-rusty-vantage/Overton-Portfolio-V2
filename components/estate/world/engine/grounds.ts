@@ -16,7 +16,7 @@ import { scaled, type Scans, type Surface } from "./scans";
 import { layEdging, layGravel, raiseFences, raiseOutbuilding, setBench, setSign, shadeHedges } from "./grounds/built";
 import { Mesher, flat, growTree, hedgeBox, shrub, tone, tuft, type RGB } from "./grounds/flora";
 import { buildPeople } from "./grounds/people";
-import { OUTBUILDINGS, SHADE, beds, edgings, fences, foundation, hedges, heightAt, obstaclesFor, smooth, standing, terrain, treesFor, trunkRadius, walkable, type Circle } from "./grounds/plan";
+import { OUTBUILDINGS, SHADE, beds, edgings, fences, foundation, hedges, heightAt, obstaclesFor, peopleShown, smooth, standing, terrain, treesFor, trunkRadius, walkable, type Circle } from "./grounds/plan";
 import { ShadePainter, barkTexture, brickTexture, gravelTexture, hedgeTexture, lawnTexture, macroTexture, personShadeTexture, plantAtlas, signTexture, skyTexture, treelineTexture, type Cell } from "./grounds/surfaces";
 
 export type Grounds = {
@@ -34,7 +34,7 @@ export type Grounds = {
     this list. It is filled for the detailed tier when the module loads and refilled once
     for the actual tier when the grounds are built; after that it does not change. The
     strolling family is not in it: they stop and give way when the visitor is close. */
-export const groundsObstacles: Circle[] = [...obstaclesFor("high"), ...standing.map((p) => ({ x: p.x, z: p.z, r: 0.45 }))];
+export const groundsObstacles: Circle[] = [...obstaclesFor("high"), ...(peopleShown() ? standing : []).map((p) => ({ x: p.x, z: p.z, r: 0.45 }))];
 /** Where a visitor may walk outdoors, as boxes [x0, x1, z0, z1] on the ground plane. */
 export const groundsWalkable: [number, number, number, number][] = walkable;
 /** Height of the lawn under a point, for the visitor's eye level outdoors: level round
@@ -458,15 +458,16 @@ export function buildGrounds(options: {
   }
 
   // ── People ──
-  for (const p of standing) {
+  const populated = peopleShown();
+  for (const p of populated ? standing : []) {
     if (!high && p.role !== "guide" && p.role !== "reader") continue;
     const tall = p.role === "sitter" ? 1.2 : 1.7;
     shade.streak(p.x, p.z, tall * Math.hypot(SHADE.x, SHADE.z), 0.62, 0.8, SHADE.x, SHADE.z);
   }
   const shadeTexture = keep(shade.finish());
   shared.shade.value = shadeTexture;
-  const people = buildPeople(tier, reduced, shade.field(), keep(personShadeTexture()), materials.people);
-  root.add(people.group);
+  const people = populated ? buildPeople(tier, reduced, shade.field(), keep(personShadeTexture()), materials.people) : null;
+  if (people) root.add(people.group);
 
   // ── Far woods: two painted bands behind the real trees; the photographed sky has its own ──
   if (!scans) {
@@ -507,11 +508,11 @@ export function buildGrounds(options: {
   emit("hedges", meshers.hedge, materials.hedge);
   emit("joinery", meshers.plain, materials.plain);
   add("sign", signFace, materials.sign);
-  count.people = people.triangles;
+  count.people = people?.triangles ?? 0;
   root.userData.triangles = count;
 
   groundsObstacles.length = 0;
-  groundsObstacles.push(...obstaclesFor(tier), ...people.obstacles);
+  groundsObstacles.push(...obstaclesFor(tier), ...(people?.obstacles ?? []));
 
   const turf = scans && renderer ? raiseTurf({ atlas, scene: root, rect: SHADE_RECT, blocked: (x, z) => keepOut(x, 0, z, 0.1) }) : null;
   if (turf) outdoorTurf(turf, shared);
@@ -525,7 +526,7 @@ export function buildGrounds(options: {
       receivers.push(o);
       if (!/lawn|gravel/.test(o.name)) casters.push(o);
     }
-  people.group.traverse((o) => { if (o instanceof THREE.SkinnedMesh) { casters.push(o); receivers.push(o); } });
+  people?.group.traverse((o) => { if (o instanceof THREE.SkinnedMesh) { casters.push(o); receivers.push(o); } });
   const envelope: { mesh: THREE.Mesh; cast: boolean }[] = [];
   shell.traverse((o) => { if (o instanceof THREE.Mesh && o.visible && !/glaz|floor|ceiling/i.test(o.name)) envelope.push({ mesh: o, cast: o.castShadow }); });
 
@@ -551,7 +552,7 @@ export function buildGrounds(options: {
       if (reduced) return false;
       time += Math.min(dt, 0.1);
       shared.time.value = time * wind;
-      people.update(Math.min(dt, 0.1), camera);
+      people?.update(Math.min(dt, 0.1), camera);
       return true;
     },
     dispose() {
@@ -559,7 +560,8 @@ export function buildGrounds(options: {
       facadeFinishes.forEach((material) => material.dispose());
       glassLight?.dispose();
       replaced.forEach((o) => (o.visible = true));
-      people.dispose();
+      people?.dispose();
+      if (!people) materials.people.dispose();
       root.traverse((o) => {
         const mesh = o as THREE.Mesh;
         if (!mesh.isMesh) return;

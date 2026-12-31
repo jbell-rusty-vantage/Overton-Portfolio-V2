@@ -165,6 +165,14 @@ export const SIGN = { x: 28, z: -7.4, yaw: Math.PI };
 
 export type Role = "guide" | "reader" | "sitter" | "photographer" | "companion" | "parent" | "partner" | "child";
 export type Person = { role: Role; x: number; z: number; yaw: number };
+/** Whether anyone is out on the grounds. Off until the figures can match the
+    photographed surroundings; set to true to bring all of them back. Adding ?people=1 or
+    ?people=0 to the address shows either version without changing this. */
+export const SHOW_PEOPLE = false;
+export function peopleShown() {
+  const asked = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("people");
+  return asked === null ? SHOW_PEOPLE : asked !== "0";
+}
 /** Where the people who stand or sit are. The walking family is described by its loop. */
 export const standing: Person[] = [
   // The guide waits on the grass east of the steps, clear of the door and the walk.
