@@ -26,7 +26,7 @@
   "sourceState": "Filesystem snapshot; may include uncommitted changes. No deployment or commit claim.",
   "inputs": {
     ".agent-docs/config.json": "66ceb585ef0a2fc5aafddbf4ce2d487932c609df65afc52b83067b94c2a86df0",
-    "HANDOFF.md": "17b9425b16cf28e691a887202f956579b3d144e91aee4c0417b7ce26d373692d",
+    "HANDOFF.md": "2e6e0309cf8b3e0a3959362302d9fe54f48be3fcd164f15e50527231191acbe9",
     "docs/operations/release.md": "493b7712873a00e39365f7dedbec81154b14d1d06959d369a51ea7569e06ca13",
     "knowledge/admin-and-drafts.md": "10f5d22cdd0b6a04d8c380742564804a99020ccca11d7e9be44ba8e18d47d2a4",
     "knowledge/asset-pipeline.md": "fe2ef5a34c17f3f2ebaef10f51f4e7b34bcd9eae6702db19a1bb1e0a2b635396",

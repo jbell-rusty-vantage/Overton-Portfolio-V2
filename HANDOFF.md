@@ -1,10 +1,10 @@
 # Current state
 
-## Realistic Travellers Rest: built, not deployed
+## Realistic Travellers Rest: live
 
-Branch `claude/travellers-rest-realism`. It adds photographed surfaces, sky and leaves, real outdoor shadows, a lens finish, regrown planting and new entrance pictures. How it works, falls back and is viewed locally: [realistic tier](knowledge/travellers-rest-realism.md).
+It adds photographed surfaces, sky and leaves, real outdoor shadows, a lens finish, regrown planting and new entrance pictures. How it works, falls back and is viewed locally: [realistic tier](knowledge/travellers-rest-realism.md).
 
-**Deployment:** not deployed. When it is, replace this line with the source commit, deployment ID, date and a link to the new release receipt.
+**Deployment:** live since December 31, 2026 (UTC) from source commit `c3101cf`, published by the push to main ([Vercel deployment](https://vercel.com/overtons-projects/overton-portfolio-v2/FtqgaN98Zc5fcK3Vek85AegCdP7q)). GitHub's release checks passed on that commit. Checked on the live address: entrance, library, south front, upper landing, cabinet, a phone-size visit, résumé and catalog, with no page errors.
 
 Checks recorded on this branch after the code cleanup:
 
@@ -16,9 +16,9 @@ Known limits: phones use painted surfaces; the people are hidden behind one sett
 
 Do not run the image jobs (`pack-scans`, `pack-posters`) without the owner's agreement; see the memory rule in [authoring tools](knowledge/authoring-tools.md).
 
-## In production now
+## Previous release
 
-The previous release, the one-world cleanup of November 14, 2026, is live at [the portfolio](https://overton-portfolio-v2.vercel.app). Its source commit, deployment ID, checks, limitations and rollback are in [its release receipt](docs/releases/2026-11-14-cleanup/README.md).
+The one-world cleanup of November 14, 2026 came before this one at [the portfolio](https://overton-portfolio-v2.vercel.app). Its source commit, deployment ID, checks, limitations and rollback are in [its release receipt](docs/releases/2026-11-14-cleanup/README.md).
 
 Still true from that release: live voice is disabled, physical phone and VR are unqualified, and the heap trend after repeated visits is unresolved. All Travellers Rest files and prototype tools, including the earlier house prototype, must remain. Preserve the owner's untracked local files and private recovery baselines.
 
