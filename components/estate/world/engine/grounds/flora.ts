@@ -309,57 +309,109 @@ function broadleaf(t: Tree, out: Out, quality: number) {
 function spreading(t: Tree, out: Out) {
   const rand = seeded(t.seed * 7 + 3);
   const P = palettes[t.kind];
-  const ground = terrain(t.x, t.z), R = trunkRadius(t), small = t.kind === "dogwood";
+  const ground = terrain(t.x, t.z),
+    R = trunkRadius(t),
+    small = t.kind === "dogwood";
   const fork = t.h * (small ? 0.24 : t.kind === "oak" ? 0.22 : 0.27);
   const ry = (t.h - fork) * 0.52;
   const crown: Crown = { cx: t.x, cy: ground + t.h - ry, cz: t.z, rx: t.r, ry };
-  const near = t.detail === 0, far = t.detail === 2;
+  const near = t.detail === 0,
+    far = t.detail === 2;
   const segs = near ? 14 : far ? 5 : 8;
   // Hold a point inside the crown's outline.
   const within = (p: THREE.Vector3, k: number) => {
-    const dx = (p.x - crown.cx) / crown.rx, dy = (p.y - crown.cy) / crown.ry, dz = (p.z - crown.cz) / crown.rx, d = Math.hypot(dx, dy, dz) / k;
+    const dx = (p.x - crown.cx) / crown.rx,
+      dy = (p.y - crown.cy) / crown.ry,
+      dz = (p.z - crown.cz) / crown.rx,
+      d = Math.hypot(dx, dy, dz) / k;
     if (d > 1) p.set(crown.cx + (dx / d) * crown.rx, crown.cy + (dy / d) * crown.ry, crown.cz + (dz / d) * crown.rx);
     return p;
   };
-  const lean = rand() * 6.3, bow = t.h * (small ? 0.05 : 0.022);
-  const spine = (k: number) => new THREE.Vector3(
-    t.x + Math.sin(lean) * bow * Math.sin(k * 3.4) + Math.sin(lean * 3) * bow * 0.5 * Math.sin(k * 7.3),
-    ground + k * t.h * 0.86,
-    t.z + Math.cos(lean) * bow * Math.sin(k * 3.1) + Math.cos(lean * 2) * bow * 0.5 * Math.sin(k * 6.7),
-  );
-  const girth = (k: number) => R * (k < fork / t.h ? 1 - 0.22 * (k / (fork / t.h)) : 0.78 * Math.pow(1 - (k - fork / t.h) / (1.02 - fork / t.h), 0.85));
+  const lean = rand() * 6.3,
+    bow = t.h * (small ? 0.05 : 0.022);
+  const spine = (k: number) =>
+    new THREE.Vector3(
+      t.x + Math.sin(lean) * bow * Math.sin(k * 3.4) + Math.sin(lean * 3) * bow * 0.5 * Math.sin(k * 7.3),
+      ground + k * t.h * 0.86,
+      t.z + Math.cos(lean) * bow * Math.sin(k * 3.1) + Math.cos(lean * 2) * bow * 0.5 * Math.sin(k * 6.7),
+    );
+  const girth = (k: number) =>
+    R * (k < fork / t.h ? 1 - 0.22 * (k / (fork / t.h)) : 0.78 * Math.pow(1 - (k - fork / t.h) / (1.02 - fork / t.h), 0.85));
   const stem = [0.006, 0.02, 0.045, 0.09, 0.16, 0.24, 0.34, 0.46, 0.6, 0.76, 0.98];
   const start = out.bark.pos.length / 3;
-  tube(out.bark, [new THREE.Vector3(t.x, ground - 0.2, t.z), ...stem.map(spine)], [R * 1.75, R * 1.5, R * 1.22, R * 1.06, ...stem.slice(3).map(girth)], segs, [0.5, 0.62, 0.78, 0.9, 1, 1, 0.95, 0.9, 0.86, 0.82, 0.8, 0.8].map((k) => scale(P.bark, k)));
+  tube(
+    out.bark,
+    [new THREE.Vector3(t.x, ground - 0.2, t.z), ...stem.map(spine)],
+    [R * 1.75, R * 1.5, R * 1.22, R * 1.06, ...stem.slice(3).map(girth)],
+    segs,
+    [0.5, 0.62, 0.78, 0.9, 1, 1, 0.95, 0.9, 0.86, 0.82, 0.8, 0.8].map((k) => scale(P.bark, k)),
+  );
   // Roots spread at the foot, and the bole is never quite round.
   for (let i = start; i < out.bark.pos.length / 3; i++) {
     const y = out.bark.pos[i * 3 + 1] - ground;
     if (y > fork) continue;
-    const c = spine(Math.max(0, y / (t.h * 0.86))), dx = out.bark.pos[i * 3] - c.x, dz = out.bark.pos[i * 3 + 2] - c.z, a = Math.atan2(dx, dz);
+    const c = spine(Math.max(0, y / (t.h * 0.86))),
+      dx = out.bark.pos[i * 3] - c.x,
+      dz = out.bark.pos[i * 3 + 2] - c.z,
+      a = Math.atan2(dx, dz);
     const foot = Math.max(0, 1 - y / (R * 3.2));
-    const k = 1 + 0.05 * Math.sin(a * 3 + y * 0.7 + t.seed) + 0.03 * Math.sin(a * 5 - y * 1.6) + foot * foot * 0.42 * Math.max(0, Math.sin(a * 5 + t.seed));
+    const k =
+      1 +
+      0.05 * Math.sin(a * 3 + y * 0.7 + t.seed) +
+      0.03 * Math.sin(a * 5 - y * 1.6) +
+      foot * foot * 0.42 * Math.max(0, Math.sin(a * 5 + t.seed));
     out.bark.pos[i * 3] = c.x + dx * k;
     out.bark.pos[i * 3 + 2] = c.z + dz * k;
   }
   if (out.shade) {
-    const top = spine(fork / (t.h * 0.86)), sx = SHADE.x * fork, sz = SHADE.z * fork;
-    out.shade.shape([[t.x - R, t.z], [t.x + R, t.z], [top.x + sx + R * 0.8, top.z + sz], [top.x + sx - R * 0.8, top.z + sz]], 0.55, 0.1);
+    const top = spine(fork / (t.h * 0.86)),
+      sx = SHADE.x * fork,
+      sz = SHADE.z * fork;
+    out.shade.shape(
+      [
+        [t.x - R, t.z],
+        [t.x + R, t.z],
+        [top.x + sx + R * 0.8, top.z + sz],
+        [top.x + sx - R * 0.8, top.z + sz],
+      ],
+      0.55,
+      0.1,
+    );
   }
   const size = small ? 0.62 : near ? 1.12 : far ? 0.36 * t.r : 1.6;
   const pad = (at: THREE.Vector3, reach: number, count: number) => {
     const mass: Crown = { cx: at.x, cy: at.y - reach * 0.25, cz: at.z, rx: reach * 1.05, ry: reach * 0.8 };
     for (let i = 0; i < count; i++) {
-      const az = rand() * 6.283, el = Math.asin(-0.35 + rand() * 1.35), k = 0.45 + Math.pow(rand(), 0.55) * 0.6;
-      leafCard(out, t, P, rand, mass.cx + Math.cos(el) * Math.sin(az) * mass.rx * k, mass.cy + Math.sin(el) * mass.ry * k, mass.cz + Math.cos(el) * Math.cos(az) * mass.rx * k, size * (0.75 + rand() * 0.5), mass, ground);
+      const az = rand() * 6.283,
+        el = Math.asin(-0.35 + rand() * 1.35),
+        k = 0.45 + Math.pow(rand(), 0.55) * 0.6;
+      leafCard(
+        out,
+        t,
+        P,
+        rand,
+        mass.cx + Math.cos(el) * Math.sin(az) * mass.rx * k,
+        mass.cy + Math.sin(el) * mass.ry * k,
+        mass.cz + Math.cos(el) * Math.cos(az) * mass.rx * k,
+        size * (0.75 + rand() * 0.5),
+        mass,
+        ground,
+      );
     }
   };
-  const limbs = far ? 5 : small ? 7 : near ? 10 : 8, forks = far ? 1 : near ? 4 : 3;
-  const reach = (small ? 0.34 : far ? 0.44 : 0.3) * t.r, cards = far ? 5 : near ? 15 : 9;
+  const limbs = far ? 5 : small ? 7 : near ? 10 : 8,
+    forks = far ? 1 : near ? 4 : 3;
+  const reach = (small ? 0.34 : far ? 0.44 : 0.3) * t.r,
+    cards = far ? 5 : near ? 15 : 9;
   let az = rand() * 6.3;
   for (let i = 0; i < limbs; i++) {
     az += 2.4 + (rand() - 0.5) * 0.5;
-    const up = i / (limbs - 1), k = (fork / t.h) * 0.98 + up * 0.5, from = spine(k / 0.86), r0 = Math.min(girth(k / 0.86) * 0.86, R * (0.52 - up * 0.26));
-    const rise = small ? 0.35 + up * 0.5 : 0.42 + up * 0.62 + (rand() - 0.5) * 0.2, long = t.r * (1.08 - up * 0.34) * (0.9 + rand() * 0.2);
+    const up = i / (limbs - 1),
+      k = (fork / t.h) * 0.98 + up * 0.5,
+      from = spine(k / 0.86),
+      r0 = Math.min(girth(k / 0.86) * 0.86, R * (0.52 - up * 0.26));
+    const rise = small ? 0.35 + up * 0.5 : 0.42 + up * 0.62 + (rand() - 0.5) * 0.2,
+      long = t.r * (1.08 - up * 0.34) * (0.9 + rand() * 0.2);
     const heading = new THREE.Vector3(Math.sin(az), 0, Math.cos(az));
     const pts = [from.clone()];
     const steps = far ? 3 : near ? 7 : 5;
@@ -368,7 +420,8 @@ function spreading(t: Tree, out: Out) {
       const p = from.clone().addScaledVector(heading, long * q);
       // Limbs leave the trunk steeply, then arch over under their own weight.
       p.y += long * rise * (1.45 * q - 0.55 * q * q);
-      if (j < steps || near) p.add(new THREE.Vector3((rand() - 0.5) * 0.09 * long, (rand() - 0.5) * 0.06 * long, (rand() - 0.5) * 0.09 * long));
+      if (j < steps || near)
+        p.add(new THREE.Vector3((rand() - 0.5) * 0.09 * long, (rand() - 0.5) * 0.06 * long, (rand() - 0.5) * 0.09 * long));
       pts.push(within(p, 0.86));
     }
     const radii = pts.map((_, j) => r0 * Math.pow(1 - j / (pts.length + 0.4), 0.9) + 0.012);
@@ -377,22 +430,43 @@ function spreading(t: Tree, out: Out) {
     tube(out.bark, pts, radii, Math.max(4, segs - 5), scale(P.bark, 0.84));
     pad(pts[pts.length - 1], reach * (0.9 + rand() * 0.3), cards);
     for (let b = 0; b < forks; b++) {
-      const j = Math.min(pts.length - 2, 1 + Math.floor(((b + 0.5) / forks) * (pts.length - 1))), base = pts[j], side = b % 2 ? 1 : -1;
-      const turn = az + side * (0.6 + rand() * 0.5), l = long * (0.34 + rand() * 0.22) * (1 - b * 0.05);
-      const mid = base.clone().add(new THREE.Vector3(Math.sin(turn) * l * 0.5, l * (0.3 + rand() * 0.2), Math.cos(turn) * l * 0.5));
-      const end = within(base.clone().add(new THREE.Vector3(Math.sin(turn + side * 0.2) * l, l * (0.42 + rand() * 0.4), Math.cos(turn + side * 0.2) * l)), 0.92);
+      const j = Math.min(pts.length - 2, 1 + Math.floor(((b + 0.5) / forks) * (pts.length - 1))),
+        base = pts[j],
+        side = b % 2 ? 1 : -1;
+      const turn = az + side * (0.6 + rand() * 0.5),
+        l = long * (0.34 + rand() * 0.22) * (1 - b * 0.05);
+      const mid = base
+        .clone()
+        .add(new THREE.Vector3(Math.sin(turn) * l * 0.5, l * (0.3 + rand() * 0.2), Math.cos(turn) * l * 0.5));
+      const end = within(
+        base
+          .clone()
+          .add(new THREE.Vector3(Math.sin(turn + side * 0.2) * l, l * (0.42 + rand() * 0.4), Math.cos(turn + side * 0.2) * l)),
+        0.92,
+      );
       tube(out.bark, [base.clone(), mid, end], [radii[j] * 0.66, radii[j] * 0.42, 0.016], near ? 5 : 3, scale(P.bark, 0.74));
       pad(end, reach * (0.75 + rand() * 0.4), Math.round(cards * 0.9));
-      if (near) for (let w = 0; w < 2; w++) {
-        const a = turn + (rand() - 0.5) * 2.4, s = l * (0.3 + rand() * 0.25), tip = within(mid.clone().add(new THREE.Vector3(Math.sin(a) * s, s * (0.3 + rand() * 0.6), Math.cos(a) * s)), 0.95);
-        tube(out.bark, [mid.clone(), tip], [radii[j] * 0.26, 0.01], 3, scale(P.bark, 0.66));
-        pad(tip, reach * 0.5, 5);
-      }
+      if (near)
+        for (let w = 0; w < 2; w++) {
+          const a = turn + (rand() - 0.5) * 2.4,
+            s = l * (0.3 + rand() * 0.25),
+            tip = within(mid.clone().add(new THREE.Vector3(Math.sin(a) * s, s * (0.3 + rand() * 0.6), Math.cos(a) * s)), 0.95);
+          tube(out.bark, [mid.clone(), tip], [radii[j] * 0.26, 0.01], 3, scale(P.bark, 0.66));
+          pad(tip, reach * 0.5, 5);
+        }
     }
   }
   const crest = spine(1);
   pad(crest, reach * 1.15, Math.round(cards * 1.4));
-  for (let i = 0; i < (far ? 2 : 4); i++) pad(within(crest.clone().add(new THREE.Vector3((rand() - 0.5) * t.r * 0.9, -rand() * ry * 0.5, (rand() - 0.5) * t.r * 0.9)), 0.95), reach * 0.8, cards);
+  for (let i = 0; i < (far ? 2 : 4); i++)
+    pad(
+      within(
+        crest.clone().add(new THREE.Vector3((rand() - 0.5) * t.r * 0.9, -rand() * ry * 0.5, (rand() - 0.5) * t.r * 0.9)),
+        0.95,
+      ),
+      reach * 0.8,
+      cards,
+    );
 }
 
 /** Magnolia, tulip poplar, red cedar: one leader with whorls of side branches, the
@@ -469,12 +543,14 @@ function leader(t: Tree, out: Out, quality: number, natural = false) {
   for (let j = 0; j < 4; j++) leafCard(out, t, P, rand, t.x + (rand() - 0.5) * 0.6, ground + t.h - 0.3 - rand() * 0.6, t.z + (rand() - 0.5) * 0.6, size * 0.8, crown, ground);
 }
 
+/** `natural` grows the fuller trees made for the photographed leaves. */
 export function growTree(t: Tree, out: Out, quality: number, natural = false) {
-  if (natural && !["magnolia", "cedar", "poplar"].includes(t.kind)) return spreading(t, out);
+  const single = t.kind === "magnolia" || t.kind === "cedar" || t.kind === "poplar";
   // The magnolias by the house keep all their leaves on the compact tier too: thinned
   // further, their whorled branches show through.
   if (t.kind === "magnolia" && t.detail === 0) leader(t, out, 1, natural);
-  else if (t.kind === "magnolia" || t.kind === "cedar" || t.kind === "poplar") leader(t, out, quality, natural);
+  else if (single) leader(t, out, quality, natural);
+  else if (natural) spreading(t, out);
   else broadleaf(t, out, quality);
 }
 
@@ -545,66 +621,159 @@ export function hedgeBox(m: Mesher, h: Hedge, c: RGB) {
 /** A clipped hedge grown round an oval as one body: a rounded top, sides that swell and
     dip a little as shears leave them, closed ends at the opening, and sprays of leaf
     standing just clear of the surface so its outline is never a ruled line. */
-export function hedgeRun(m: Mesher, sprays: Mesher, run: { cx: number; cz: number; rx: number; rz: number; half: number; height: number; open(x: number, z: number): boolean }, c: RGB, leafTone: RGB) {
+export function hedgeRun(
+  m: Mesher,
+  sprays: Mesher,
+  run: { cx: number; cz: number; rx: number; rz: number; half: number; height: number; open(x: number, z: number): boolean },
+  c: RGB,
+  leafTone: RGB,
+) {
   const rand = seeded(1812);
   const n = 260;
-  const swell = (a: number, v: number) => 0.035 * Math.sin(a * 23 + v * 3) + 0.028 * Math.sin(a * 41 + v * 5 + 1) + 0.02 * Math.sin(a * 97 + v * 9);
+  const swell = (a: number, v: number) =>
+    0.035 * Math.sin(a * 23 + v * 3) + 0.028 * Math.sin(a * 41 + v * 5 + 1) + 0.02 * Math.sin(a * 97 + v * 9);
   // Half-section from the foot of one side over the top to the other: across, up.
-  const section: [number, number][] = [[-0.94, 0], [-1, 0.3], [-1, 0.62], [-0.95, 0.84], [-0.78, 0.96], [-0.4, 1], [0, 1.01], [0.4, 1], [0.78, 0.96], [0.95, 0.84], [1, 0.62], [1, 0.3], [0.94, 0]];
+  const section: [number, number][] = [
+    [-0.94, 0],
+    [-1, 0.3],
+    [-1, 0.62],
+    [-0.95, 0.84],
+    [-0.78, 0.96],
+    [-0.4, 1],
+    [0, 1.01],
+    [0.4, 1],
+    [0.78, 0.96],
+    [0.95, 0.84],
+    [1, 0.62],
+    [1, 0.3],
+    [0.94, 0],
+  ];
   const at = (i: number) => {
-    const a = (i / n) * Math.PI * 2, x = run.cx + run.rx * Math.cos(a), z = run.cz + run.rz * Math.sin(a);
-    let nx = run.rz * Math.cos(a), nz = run.rx * Math.sin(a);
-    const l = Math.hypot(nx, nz); nx /= l; nz /= l;
+    const a = (i / n) * Math.PI * 2,
+      x = run.cx + run.rx * Math.cos(a),
+      z = run.cz + run.rz * Math.sin(a);
+    let nx = run.rz * Math.cos(a),
+      nz = run.rx * Math.sin(a);
+    const l = Math.hypot(nx, nz);
+    nx /= l;
+    nz /= l;
     return { a, x, z, nx, nz };
   };
-  let previous: number[] | null = null, along = 0, last: ReturnType<typeof at> | null = null;
+  let previous: number[] | null = null,
+    along = 0,
+    last: ReturnType<typeof at> | null = null;
   for (let i = 0; i <= n; i++) {
     const p = at(i);
     if (last) along += Math.hypot(p.x - last.x, p.z - last.z);
     last = p;
-    if (run.open(p.x, p.z)) { previous = null; continue; }
-    const before = at(i - 1), after = at(i + 1);
+    if (run.open(p.x, p.z)) {
+      previous = null;
+      continue;
+    }
+    const before = at(i - 1),
+      after = at(i + 1);
     const end = run.open(before.x, before.z) || run.open(after.x, after.z);
     let girth = 0;
     const ring = section.map(([across, up], k) => {
-      const [pa, pu] = section[Math.max(0, k - 1)], [na, nu] = section[Math.min(section.length - 1, k + 1)];
+      const [pa, pu] = section[Math.max(0, k - 1)],
+        [na, nu] = section[Math.min(section.length - 1, k + 1)];
       if (k) girth += Math.hypot((across - pa) * run.half, (up - pu) * run.height);
-      let ox = nu - pu, oy = -(na - pa) * (run.half / run.height);
+      let ox = nu - pu,
+        oy = -(na - pa) * (run.half / run.height);
       // Outward across the section: left side looks left, the top looks up.
-      ox = -ox * 1; oy = -oy;
+      ox = -ox;
+      oy = -oy;
       const ol = Math.hypot(ox, oy) || 1;
-      const bulge = swell(p.a, up + across) * (end ? 0.3 : 1), w = (end ? 0.72 : 1) * run.half;
-      const d = across * w + (ox / ol) * bulge, y = Math.max(0, up * run.height * (end ? 0.96 : 1) + (oy / ol) * bulge);
+      const bulge = swell(p.a, up + across) * (end ? 0.3 : 1),
+        w = (end ? 0.72 : 1) * run.half;
+      const d = across * w + (ox / ol) * bulge,
+        y = Math.max(0, up * run.height * (end ? 0.96 : 1) + (oy / ol) * bulge);
       const shade = 0.42 + 0.62 * Math.min(1, up * 1.05);
-      return m.vertex(p.x + p.nx * d, y, p.z + p.nz * d, p.nx * (ox / ol), oy / ol, p.nz * (ox / ol), along / 0.8, girth / 0.8, scale(c, shade));
+      return m.vertex(
+        p.x + p.nx * d,
+        y,
+        p.z + p.nz * d,
+        p.nx * (ox / ol),
+        oy / ol,
+        p.nz * (ox / ol),
+        along / 0.8,
+        girth / 0.8,
+        scale(c, shade),
+      );
     });
     if (previous) for (let k = 0; k < ring.length - 1; k++) m.quad(previous[k], previous[k + 1], ring[k + 1], ring[k]);
     if (end) {
       // Close the cut end: a fan from the foot of the hedge, leaved like its sides.
-      const way = run.open(after.x, after.z) ? 1 : -1, tx = -p.nz * way, tz = p.nx * way;
+      const way = run.open(after.x, after.z) ? 1 : -1,
+        tx = -p.nz * way,
+        tz = p.nx * way;
       const face = section.map(([across, up], k) => {
         const i3 = ring[k] * 3;
-        return m.vertex(m.pos[i3], m.pos[i3 + 1], m.pos[i3 + 2], tx, 0.15, tz, (across * run.half) / 0.8, (up * run.height) / 0.8, scale(c, 0.42 + 0.6 * Math.min(1, up)));
+        return m.vertex(
+          m.pos[i3],
+          m.pos[i3 + 1],
+          m.pos[i3 + 2],
+          tx,
+          0.15,
+          tz,
+          (across * run.half) / 0.8,
+          (up * run.height) / 0.8,
+          scale(c, 0.42 + 0.6 * Math.min(1, up)),
+        );
       });
       const foot = m.vertex(p.x, 0, p.z, tx, 0.15, tz, 0, 0, scale(c, 0.42));
       for (let k = 0; k < face.length - 1; k++) m.idx.push(foot, face[k], face[k + 1]);
       for (let s = 0; s < 22; s++) {
-        const across = (rand() - 0.5) * 1.4, up = 0.12 + rand() * 0.82, out = new THREE.Vector3(tx, 0.2, tz).normalize();
+        const across = (rand() - 0.5) * 1.4,
+          up = 0.12 + rand() * 0.82,
+          out = new THREE.Vector3(tx, 0.2, tz).normalize();
         tmpU.set(p.nx, 0, p.nz).applyAxisAngle(out, rand() * 6.3);
         tmpV.crossVectors(out, tmpU).addScaledVector(out, 0.4).normalize();
         const size = 0.2 + rand() * 0.12;
-        card(sprays, p.x + p.nx * across * run.half * 0.72 + tx * 0.03, up * run.height, p.z + p.nz * across * run.half * 0.72 + tz * 0.03, tmpU, tmpV, size, size, out, "fine", scale(leafTone, (0.45 + 0.6 * up) * (0.8 + rand() * 0.4)), 0.05, 0.12);
+        card(
+          sprays,
+          p.x + p.nx * across * run.half * 0.72 + tx * 0.03,
+          up * run.height,
+          p.z + p.nz * across * run.half * 0.72 + tz * 0.03,
+          tmpU,
+          tmpV,
+          size,
+          size,
+          out,
+          "fine",
+          scale(leafTone, (0.45 + 0.6 * up) * (0.8 + rand() * 0.4)),
+          0.05,
+          0.12,
+        );
       }
     }
     previous = ring;
     for (let s = 0; s < 7; s++) {
-      const k = 1 + Math.floor(rand() * (section.length - 2)), [across, up] = section[k];
-      const side = Math.sign(across) * (Math.abs(across) > 0.8 ? 1 : Math.abs(across) * 0.6), rise = Math.abs(across) > 0.9 ? 0.25 : 1;
+      const k = 1 + Math.floor(rand() * (section.length - 2)),
+        [across, up] = section[k];
+      const side = Math.sign(across) * (Math.abs(across) > 0.8 ? 1 : Math.abs(across) * 0.6),
+        rise = Math.abs(across) > 0.9 ? 0.25 : 1;
       const out = new THREE.Vector3(p.nx * side, rise, p.nz * side).normalize();
       tmpU.set(-p.nz, 0, p.nx).applyAxisAngle(out, rand() * 6.3);
       tmpV.crossVectors(out, tmpU).addScaledVector(out, 0.5).normalize();
-      const size = 0.2 + rand() * 0.14, j = (rand() - 0.5) * 0.14;
-      card(sprays, p.x + p.nx * across * run.half - p.nz * j + out.x * 0.02, up * run.height + out.y * 0.02, p.z + p.nz * across * run.half + p.nx * j + out.z * 0.02, tmpU, tmpV, size, size, out, "fine", scale(leafTone, (0.45 + 0.6 * up) * (0.8 + rand() * 0.4)), 0.05, 0.12, rand() < 0.5);
+      const size = 0.2 + rand() * 0.14,
+        j = (rand() - 0.5) * 0.14;
+      card(
+        sprays,
+        p.x + p.nx * across * run.half - p.nz * j + out.x * 0.02,
+        up * run.height + out.y * 0.02,
+        p.z + p.nz * across * run.half + p.nx * j + out.z * 0.02,
+        tmpU,
+        tmpV,
+        size,
+        size,
+        out,
+        "fine",
+        scale(leafTone, (0.45 + 0.6 * up) * (0.8 + rand() * 0.4)),
+        0.05,
+        0.12,
+        rand() < 0.5,
+      );
     }
   }
 }

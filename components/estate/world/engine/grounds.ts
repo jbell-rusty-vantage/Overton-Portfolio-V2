@@ -6,8 +6,10 @@
    What is documented and what is interpretation is set out in
    assets/travellers-rest/grounds/README.md. The plan (positions, the walking contract)
    is in grounds/plan.ts; surfaces, flora, made things and people are beside it. The whole
-   of the outdoors is about twenty draw calls: everything static is merged by material,
-   the people are one skinned mesh, and shade is painted, not computed. */
+   of the outdoors is about twenty draw calls: everything static is merged by material and
+   the people are one skinned mesh. Shade is painted on the ground; on the detailed tier
+   `castShadows` replaces it with real shadows while the visitor is out of doors. When
+   photographed surfaces (scans.ts) have loaded they take the place of the painted ones. */
 import * as THREE from "three";
 import type { EnvironmentPalette } from "./environment";
 import { seeded, type Tier } from "./kit";
@@ -49,11 +51,34 @@ const SHADE_RECT = { x0: -40, z0: -55, size: 130 };
 
 type Wind = { value: number };
 type Shared = { time: Wind; shade: { value: THREE.Texture | null }; rect: { value: THREE.Vector4 }; macro: { value: THREE.Texture | null }; painted: Wind };
+/** A photograph laid square-on: the metres it covers, how strongly it shows, and its
+    average brightness, which is divided out so that the surface keeps its own colour. */
+type Planar = { map: THREE.Texture; metres: number; strength: number; mean: number };
+type Outdoor = {
+  shade?: boolean;
+  wind?: boolean;
+  soft?: boolean;
+  macro?: boolean;
+  fill?: number;
+  planar?: Planar;
+  /** Part of the house model, which also carries some indoor joinery. */
+  house?: boolean;
+  turf?: boolean;
+};
 /** Teach a standard material the three things the grounds need: painted shade looked
     up along the sun's ray, air moving through leaves, and crowns shaded as soft volumes. */
-function outdoor<M extends THREE.Material>(material: M, shared: Shared, options: { shade?: boolean; wind?: boolean; soft?: boolean; macro?: boolean; fill?: number; planar?: { map: THREE.Texture; metres: number; strength: number; mean: number }; house?: boolean; turf?: boolean }) {
+function outdoor<M extends THREE.Material>(material: M, shared: Shared, options: Outdoor) {
   const fill = options.fill ?? 1;
-  const key = "grounds:" + (options.shade ? "s" : "") + (options.wind ? "w" : "") + (options.soft ? "f" : "") + (options.macro ? "m" : "") + (options.house ? "h" : "") + (options.planar ? "p" + [options.planar.metres, options.planar.strength, options.planar.mean] : "") + fill;
+  const { planar } = options;
+  const key =
+    "grounds:" +
+    (options.shade ? "s" : "") +
+    (options.wind ? "w" : "") +
+    (options.soft ? "f" : "") +
+    (options.macro ? "m" : "") +
+    (options.house ? "h" : "") +
+    (planar ? "p" + [planar.metres, planar.strength, planar.mean] : "") +
+    fill;
   material.customProgramCacheKey = () => key;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = shared.time;
@@ -61,7 +86,7 @@ function outdoor<M extends THREE.Material>(material: M, shared: Shared, options:
     shader.uniforms.uShadeRect = shared.rect;
     shader.uniforms.uMacro = shared.macro;
     shader.uniforms.uPainted = shared.painted;
-    if (options.planar) shader.uniforms.uPlanar = { value: options.planar.map };
+    if (planar) shader.uniforms.uPlanar = { value: planar.map };
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vGroundsPos;\nuniform float uTime;\n" + (options.wind ? "attribute float aWind;\n" : ""))
       .replace(
@@ -87,8 +112,8 @@ function outdoor<M extends THREE.Material>(material: M, shared: Shared, options:
     if (options.soft && !options.turf) colour += "diffuseColor.a *= smoothstep(0.06, 0.34, abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))));\n";
     // Surfaces modelled without texture coordinates take the photograph square-on, by
     // whichever way each face of the house looks.
-    if (options.planar) {
-      const { metres, strength, mean } = options.planar;
+    if (planar) {
+      const { metres, strength, mean } = planar;
       fragment = fragment.replace("uniform float uTime;", "uniform float uTime;\nuniform sampler2D uPlanar;");
       colour += `{
   vec3 face = abs(normalize(cross(dFdx(vGroundsPos), dFdy(vGroundsPos))));
@@ -153,6 +178,40 @@ function outdoorTurf(turf: Turf, shared: Shared) {
   };
 }
 
+/** Parts of the house model that take outdoor shade: the south front alone with painted
+    surfaces, the whole exterior with photographed ones. */
+const PAINTED_FACADE = /Survey[_ ]?(south|weatherboard|wall[_ ]?over|window[_ ]?apron)|Corner[_ ]?boards|Eaves/i;
+const PHOTOGRAPHED_FACADE = /Survey(?!.*glaz)|Corner[_ ]?boards|Eaves|Roof|Chimney|foundation|Post|Gable|Shutters/i;
+/** The photograph that belongs on one of the house's own materials. */
+function facadePhoto(name: string, scans: Scans): Planar {
+  if (/brick/i.test(name)) return { map: scans.brick.map, metres: 1.4, strength: 1, mean: 0.24 };
+  if (/shingle/i.test(name)) return { map: scans.bark.map, metres: 1.6, strength: 0.75, mean: 0.36 };
+  if (/limestone/i.test(name)) return { map: scans.gravel.map, metres: 2.6, strength: 0.45, mean: 0.38 };
+  return { map: scans.plaster.map, metres: 1.7, strength: 0.55, mean: 0.6 };
+}
+
+/** Dug earth: raised a little toward the middle, crumbled, and uneven at its edge. */
+function digBed(m: Mesher, [x0, x1, z0, z1]: readonly number[], rand: () => number) {
+  const nx = 14, nz = Math.round((z1 - z0) / 0.14);
+  const grid: number[] = [];
+  for (let j = 0; j <= nz; j++)
+    for (let i = 0; i <= nx; i++) {
+      const u = i / nx, v = j / nz;
+      const rim = Math.min(1, Math.min(u, 1 - u) * 5, Math.min(v, 1 - v) * (z1 - z0) * 2.4);
+      const edge = 1 - rim;
+      const x = x0 + u * (x1 - x0) + (rand() - 0.5) * 0.07 * edge;
+      const z = z0 + v * (z1 - z0) + (rand() - 0.5) * 0.07 * edge;
+      const y = 0.012 + rim * (0.05 + rand() * 0.035);
+      const colour: RGB = [0.8 + rand() * 0.4, 0.8 + rand() * 0.36, 0.8 + rand() * 0.34];
+      grid.push(m.vertex(x, y, z, 0, 1, 0, x / 0.9, z / 0.9, colour));
+    }
+  for (let j = 0; j < nz; j++)
+    for (let i = 0; i < nx; i++) {
+      const a = grid[0] + j * (nx + 1) + i;
+      m.quad(a, a + nx + 1, a + nx + 2, a + 1);
+    }
+}
+
 /** Leaves must stay out of the house: its rooms are drawn at the same time. */
 function keepOut(x: number, y: number, z: number, pad: number) {
   if (y < 10.2 && Math.abs(x) < 8.8 + pad && z > -3.7 - pad && z < 3.8 + pad) return true;
@@ -197,19 +256,15 @@ export function buildGrounds(options: {
   // sun ray. Clone only exterior joinery materials: indoor plaster stays untouched.
   const facade: {mesh: THREE.Mesh; original: THREE.Material | THREE.Material[]}[] = [];
   const facadeFinishes = new Map<THREE.Material, THREE.Material>();
-  const facadeOf = /Survey(?!.*glaz)|Corner[_ ]?boards|Eaves|Roof|Chimney|foundation|Post|Gable|Shutters/i;
+  const exterior = scans ? PHOTOGRAPHED_FACADE : PAINTED_FACADE;
   shell.traverse((o) => {
-    if (!(o instanceof THREE.Mesh) || !(scans ? facadeOf : /Survey[_ ]?(south|weatherboard|wall[_ ]?over|window[_ ]?apron)|Corner[_ ]?boards|Eaves/i).test(o.name)) return;
+    if (!(o instanceof THREE.Mesh) || !exterior.test(o.name)) return;
     facade.push({mesh:o,original:o.material});
     const shadeFinish = (m: THREE.Material) => {
       let copy = facadeFinishes.get(m);
       if (!copy) {
-        const planar = !scans ? undefined
-          : /brick/i.test(m.name) ? { map: scans.brick.map, metres: 1.4, strength: 1, mean: 0.24 }
-          : /shingle/i.test(m.name) ? { map: scans.bark.map, metres: 1.6, strength: 0.75, mean: 0.36 }
-          : /limestone/i.test(m.name) ? { map: scans.gravel.map, metres: 2.6, strength: 0.45, mean: 0.38 }
-          : { map: scans.plaster.map, metres: 1.7, strength: 0.55, mean: 0.6 };
-        copy = outdoor(m.clone(), shared, { shade: true, fill: scans ? 0.45 : 0, planar, house: !!scans });
+        const photo = scans && { fill: 0.45, planar: facadePhoto(m.name, scans), house: true };
+        copy = outdoor(m.clone(), shared, { shade: true, fill: 0, ...photo });
         facadeFinishes.set(m, copy);
       }
       return copy;
@@ -238,7 +293,8 @@ export function buildGrounds(options: {
   const textures: THREE.Texture[] = [atlas, shared.macro.value!];
   const keep = <T extends THREE.Texture>(t: T) => (textures.push(t), t);
   // A photograph with its relief, or the painted surface.
-  const laid = (from: Surface | null, paint: () => THREE.Texture) => (from ? { map: keep(from.map), normalMap: keep(from.normal) } : { map: keep(paint()) });
+  const photographed = (from: Surface) => ({ map: keep(from.map), normalMap: keep(from.normal) });
+  const laid = (from: Surface | null, paint: () => THREE.Texture) => (from ? photographed(from) : { map: keep(paint()) });
   const leafy = (withShade: boolean) =>
     outdoor(new THREE.MeshLambertMaterial({ map: atlas, vertexColors: true, alphaTest: scans ? 0.3 : 0.4, alphaToCoverage: true, side: THREE.DoubleSide }), shared, { wind: true, soft: true, shade: withShade, fill: scans ? 1.7 : 1 });
   const materials = {
@@ -246,7 +302,7 @@ export function buildGrounds(options: {
     gravel: outdoor(new THREE.MeshStandardMaterial({ ...laid(scans && scaled(scans.gravel, 2, 1.7), () => gravelTexture(7)), roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), shared, { shade: true }),
     brick: outdoor(new THREE.MeshStandardMaterial({ ...laid(scans && scaled(scans.brick, 1.4, 0.9), () => brickTexture(9)), vertexColors: true, roughness: 0.92 }), shared, { shade: true }),
     bark: outdoor(new THREE.MeshLambertMaterial({ ...laid(scans && scaled(scans.bark, 1), () => barkTexture(13)), vertexColors: true }), shared, { shade: true, fill: 1.3 }),
-    hedge: outdoor(new THREE.MeshLambertMaterial({ map: scans ? keep(scans.hedge) : keep(hedgeTexture(17)), side: scans ? THREE.DoubleSide : THREE.FrontSide, vertexColors: true }), shared, { shade: true, fill: 1.2 }),
+    hedge: outdoor(new THREE.MeshLambertMaterial({ map: keep(scans ? scans.hedge : hedgeTexture(17)), side: scans ? THREE.DoubleSide : THREE.FrontSide, vertexColors: true }), shared, { shade: true, fill: 1.2 }),
     plain: outdoor(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 }), shared, { shade: true }),
     people: outdoor(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 }), shared, { shade: true }),
     crowns: leafy(false),
@@ -264,16 +320,12 @@ export function buildGrounds(options: {
   };
 
   // ── Sky ──
-  let photoSky: THREE.Texture | null = null;
-  if (scans) {
-    // Turned so that the photograph's sun stands where the scene's own sunlight comes from.
-    photoSky = scans.sky;
-    photoSky.offset.x = 0.6 - 0.4287;
-  }
+  // Turned so that the photograph's sun stands where the scene's own sunlight comes from.
+  if (scans) scans.sky.offset.x = 0.6 - 0.4287;
   const dome = add(
     "sky",
     new THREE.SphereGeometry(40, 40, 14, -Math.PI / 2, Math.PI * 2, 0, Math.PI * 0.56),
-    new THREE.MeshBasicMaterial({ map: photoSky ?? keep(skyTexture(3, high ? 2048 : 1024)), side: THREE.BackSide, depthTest: false, depthWrite: false, toneMapped: false, fog: false }),
+    new THREE.MeshBasicMaterial({ map: scans?.sky ?? keep(skyTexture(3, high ? 2048 : 1024)), side: THREE.BackSide, depthTest: false, depthWrite: false, toneMapped: false, fog: false }),
     -1000,
   );
   dome.frustumCulled = false;
@@ -334,14 +386,7 @@ export function buildGrounds(options: {
   const leafTone = tone("#7c9a52", 1.6);
   for (const [x0, x1, z0, z1] of beds) {
     if (scans) {
-      // Dug earth: raised a little toward the middle, crumbled, and uneven at its edge.
-      const m = meshers.soil, nx = 14, nz = Math.round((z1 - z0) / 0.14), grid: number[] = [];
-      for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
-        const u = i / nx, v = j / nz, rim = Math.min(1, Math.min(u, 1 - u) * 5, Math.min(v, 1 - v) * (z1 - z0) * 2.4), edge = 1 - rim;
-        const x = x0 + u * (x1 - x0) + (rand() - 0.5) * 0.07 * edge, z = z0 + v * (z1 - z0) + (rand() - 0.5) * 0.07 * edge;
-        grid.push(m.vertex(x, 0.012 + rim * (0.05 + rand() * 0.035), z, 0, 1, 0, x / 0.9, z / 0.9, [0.8 + rand() * 0.4, 0.8 + rand() * 0.36, 0.8 + rand() * 0.34]));
-      }
-      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; m.quad(a + grid[0], a + nx + 1 + grid[0], a + nx + 2 + grid[0], a + 1 + grid[0]); }
+      digBed(meshers.soil, [x0, x1, z0, z1], rand);
       continue;
     }
     const m = meshers.plain;
@@ -366,7 +411,11 @@ export function buildGrounds(options: {
       const h = 0.36 + middle * 0.26 + rand() * 0.14;
       tuft(plants, x, 0.02, z, h * (1.05 + rand() * 0.4), h, rand() * 3, cell, white, 0.5);
     }
-    for (let i = 0; i < (scans ? 46 : 6); i++) flat(plants, x0 + rand() * (x1 - x0), (scans ? 0.1 : 0.03) + (scans ? i * 0.0006 : 0), z0 + rand() * (z1 - z0), 0.9, rand() * 6, scans && i % 3 === 0 ? "litter" : "cover", white);
+    // Dug earth stands higher than the painted bed, and wears more cover and fallen leaves.
+    for (let i = 0; i < (scans ? 46 : 6); i++) {
+      const lift = scans ? 0.1 + i * 0.0006 : 0.03;
+      flat(plants, x0 + rand() * (x1 - x0), lift, z0 + rand() * (z1 - z0), 0.9, rand() * 6, scans && i % 3 === 0 ? "litter" : "cover", white);
+    }
     const cx = (x0 + x1) / 2,
       cz = (z0 + z1) / 2;
     for (let i = 0; i < 3; i++) tuft(plants, cx + (rand() - 0.5) * 0.3, 0.02, cz + (rand() - 0.5) * 0.2, 1.1, 1.15, rand() * 3, "meadow", white, 1.1, 3);
@@ -520,7 +569,8 @@ export function buildGrounds(options: {
   emit("hedges", meshers.hedge, materials.hedge);
   emit("joinery", meshers.plain, materials.plain);
   if (scans && meshers.soil.triangles) {
-    const earth = outdoor(new THREE.MeshStandardMaterial({ ...laid(scaled(scans.gravel, 2, 0.9), () => gravelTexture(7)), color: "#5c4331", vertexColors: true, roughness: 1 }), shared, { shade: true, fill: 0.9 });
+    const dug = new THREE.MeshStandardMaterial({ ...photographed(scaled(scans.gravel, 2, 0.9)), color: "#5c4331", vertexColors: true, roughness: 1 });
+    const earth = outdoor(dug, shared, { shade: true, fill: 0.9 });
     earth.normalScale.setScalar(2.2);
     const mesh = emit("soil", meshers.soil, earth)!;
     mesh.geometry.computeVertexNormals();
@@ -544,9 +594,16 @@ export function buildGrounds(options: {
       receivers.push(o);
       if (!/lawn|gravel|soil/.test(o.name)) casters.push(o);
     }
-  people?.group.traverse((o) => { if (o instanceof THREE.SkinnedMesh) { casters.push(o); receivers.push(o); } });
+  people?.group.traverse((o) => {
+    if (!(o instanceof THREE.SkinnedMesh)) return;
+    casters.push(o);
+    receivers.push(o);
+  });
   const envelope: { mesh: THREE.Mesh; cast: boolean }[] = [];
-  shell.traverse((o) => { if (o instanceof THREE.Mesh && o.visible && !/glaz|floor|ceiling/i.test(o.name)) envelope.push({ mesh: o, cast: o.castShadow }); });
+  shell.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || !o.visible || /glaz|floor|ceiling/i.test(o.name)) return;
+    envelope.push({ mesh: o, cast: o.castShadow });
+  });
 
   let time = 0, wind = 1;
   return {

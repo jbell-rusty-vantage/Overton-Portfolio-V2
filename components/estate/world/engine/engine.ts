@@ -117,6 +117,29 @@ function plaque(text: string) {
   return t;
 }
 
+/** The way the afternoon sun shines, and the two views its shadow map can take. */
+const SUN_RAY = new THREE.Vector3(0.36, -0.56, -0.75).normalize();
+type SunFrame = {
+  target: [number, number, number];
+  distance: number;
+  camera: Record<"left" | "right" | "top" | "bottom" | "near" | "far", number>;
+  normalBias: number;
+};
+const SUN_FRAMES: Record<"library" | "grounds", SunFrame> = {
+  library: {
+    target: [-4.6, ROOM.floor, 0.2],
+    distance: 14,
+    camera: { left: -5.4, right: 5.4, top: 5.2, bottom: -4.2, near: 2, far: 26 },
+    normalBias: 0.025,
+  },
+  grounds: {
+    target: [0, 0, 12],
+    distance: 52,
+    camera: { left: -34, right: 34, top: 30, bottom: -26, near: 4, far: 110 },
+    normalBias: 0.05,
+  },
+};
+
 export class Engine {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -230,15 +253,15 @@ export class Engine {
     this.scene.add(new THREE.HemisphereLight("#e3e7ee", "#b59c78", 0.36));
     // Late-afternoon sun from the south-south-west, low enough to cross the room.
     const sun = new THREE.DirectionalLight("#ffcf94", 7.5);
-    const dir = new THREE.Vector3(0.36, -0.56, -0.75).normalize();
-    sun.target.position.set(-4.6, ROOM.floor, 0.2);
-    sun.position.copy(sun.target.position).addScaledVector(dir, -14);
+    const { target, distance, camera, normalBias } = SUN_FRAMES.library;
+    sun.target.position.set(...target);
+    sun.position.copy(sun.target.position).addScaledVector(SUN_RAY, -distance);
     sun.castShadow = true;
     const size = tier === "high" ? 4096 : 1024;
     sun.shadow.mapSize.set(size, size);
-    Object.assign(sun.shadow.camera, { left: -5.4, right: 5.4, top: 5.2, bottom: -4.2, near: 2, far: 26 });
+    Object.assign(sun.shadow.camera, camera);
     sun.shadow.bias = -0.0006;
-    sun.shadow.normalBias = 0.025;
+    sun.shadow.normalBias = normalBias;
     // The room is still: its shadows are redrawn only when something in it moves.
     sun.shadow.autoUpdate = false;
     sun.shadow.needsUpdate = true;
@@ -273,15 +296,12 @@ export class Engine {
     if (!this.sun || this.o.tier !== "high" || this.outdoors === outside) return;
     this.outdoors = outside;
     const { sun } = this;
-    const dir = new THREE.Vector3(0.36, -0.56, -0.75).normalize();
-    sun.target.position.set(...((outside ? [0, 0, 12] : [-4.6, ROOM.floor, 0.2]) as [number, number, number]));
-    sun.position.copy(sun.target.position).addScaledVector(dir, outside ? -52 : -14);
-    Object.assign(
-      sun.shadow.camera,
-      outside ? { left: -34, right: 34, top: 30, bottom: -26, near: 4, far: 110 } : { left: -5.4, right: 5.4, top: 5.2, bottom: -4.2, near: 2, far: 26 },
-    );
+    const { target, distance, camera, normalBias } = outside ? SUN_FRAMES.grounds : SUN_FRAMES.library;
+    sun.target.position.set(...target);
+    sun.position.copy(sun.target.position).addScaledVector(SUN_RAY, -distance);
+    Object.assign(sun.shadow.camera, camera);
     sun.shadow.camera.updateProjectionMatrix();
-    sun.shadow.normalBias = outside ? 0.05 : 0.025;
+    sun.shadow.normalBias = normalBias;
     sun.target.updateMatrixWorld();
     this.grounds?.castShadows(outside);
     this.stir = 3;
@@ -1378,18 +1398,14 @@ export class Engine {
       // A renderer this slow (no graphics card, say) cannot wait for the count below:
       // pages must turn in step with the visitor.
       this.crawl = dt > 0.075 ? this.crawl + 1 : 0;
-      if (this.crawl >= 10 && this.lens?.enabled) {
-        this.lens.enabled = false;
-        this.o.canvas.setAttribute("data-lens", "off");
-      }
+      if (this.crawl >= 10) this.dropLens();
       if (this.fps.frames >= 90) {
         // A third of recent frames missed their slot: render fewer pixels. The words on
         // an open page are DOM and stay sharp whatever the canvas resolution.
         const ratio = this.renderer.getPixelRatio();
         if (this.fps.slow > 30 && ratio <= 0.85 && this.lens?.enabled) {
           // Resolution has already been given up once: the lens goes before the rest.
-          this.lens.enabled = false;
-          this.o.canvas.setAttribute("data-lens", "off");
+          this.dropLens();
         } else if (this.fps.slow > 30 && ratio > 0.7) {
           this.renderer.setPixelRatio(ratio > 1 ? 1 : Math.max(0.7, ratio - 0.15));
           this.resize();
@@ -1399,6 +1415,12 @@ export class Engine {
       }
     }
   };
+  /** Give up the lens for the rest of the visit: this machine cannot afford it. */
+  private dropLens() {
+    if (!this.lens?.enabled) return;
+    this.lens.enabled = false;
+    this.o.canvas.setAttribute("data-lens", "off");
+  }
   /** Register each DOM page to its sheet of paper with a projective transform. */
   private placePages() {
     const book = this.held?.kind === "book" ? this.volumes.get(this.held.id) : null;

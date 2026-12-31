@@ -314,6 +314,11 @@ function flowers(ctx: Ctx, s: number, rand: () => number, petals: string[], hear
     }
   }
 }
+/** Cells a photographed atlas supplies; the others are always painted. */
+const PHOTOGRAPHED: Cell[] = [
+  "broadA", "broadB", "magnolia", "fine", "palmate", "grass", "meadow",
+  "mum", "aster", "anemone", "sedum", "hosta", "litter", "cover",
+];
 /** The atlas as raw pixels. Transparent texels are given the average colour of their
     cell so filtering and mip-maps do not put a dark fringe round every leaf. */
 export function plantAtlas(seed: number, size: number, photo: HTMLImageElement | null = null) {
@@ -447,7 +452,7 @@ export function plantAtlas(seed: number, size: number, photo: HTMLImageElement |
     }
   });
   if (photo)
-    for (const name of ["broadA", "broadB", "magnolia", "fine", "palmate", "grass", "meadow", "mum", "aster", "anemone", "sedum", "hosta", "litter", "cover"] as Cell[]) {
+    for (const name of PHOTOGRAPHED) {
       const [cx, cy] = CELL[name], from = photo.width / 4;
       ctx.clearRect(cx * s, cy * s, s, s);
       ctx.drawImage(photo, cx * from, cy * from, from, from, cx * s, cy * s, s, s);

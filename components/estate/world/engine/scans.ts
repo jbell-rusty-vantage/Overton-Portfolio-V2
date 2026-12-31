@@ -26,10 +26,12 @@ export async function loadScans(owner: ResourceOwner): Promise<Scans | null> {
   };
   try {
     const [surfaces, sky, skyLight, hedge, leaves] = await Promise.all([
-      Promise.all(SURFACES.map(async (name) => {
-        const [map, normal] = await Promise.all([texture(name, true), texture(name + "-normal", false)]);
-        return [name, { map, normal }] as const;
-      })),
+      Promise.all(
+        SURFACES.map(async (name) => {
+          const [map, normal] = await Promise.all([texture(name, true), texture(name + "-normal", false)]);
+          return [name, { map, normal }] as const;
+        }),
+      ),
       texture("sky", true, false),
       texture("sky-light", true, false),
       texture("hedge", true),
@@ -44,11 +46,10 @@ export async function loadScans(owner: ResourceOwner): Promise<Scans | null> {
   }
 }
 /** The same photograph at another scale: `metres` it covers over `unit` metres per UV. */
-export function scaled(s: Surface, metres: number, unit = 1, turn = 0): Surface {
+export function scaled(s: Surface, metres: number, unit = 1): Surface {
   const copy = (t: THREE.Texture) => {
     const c = t.clone();
     c.repeat.setScalar(unit / metres);
-    c.rotation = turn;
     return c;
   };
   return { map: copy(s.map), normal: copy(s.normal) };

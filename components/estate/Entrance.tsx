@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
-import entrance from "@/content/library/entrance-delivery.json";
 import dynamic from "next/dynamic";
+import entrance from "@/content/library/entrance-delivery.json";
 import type { EstateData } from "@/lib/estate/model";
-const EntranceLive = dynamic(() => import("./EntranceLive"), { ssr: false });
+import { portfolioHref } from "@/lib/library/portfolio";
 import { Icon } from "./Marks";
 import { Plate } from "./Plate";
-import { portfolioHref } from "@/lib/library/portfolio";
+const EntranceLive = dynamic(() => import("./EntranceLive"), { ssr: false });
 
 const views = [
   {
@@ -66,6 +66,26 @@ const destinations = [
     description: "Browse my projects, recordings and field notes.",
   },
 ] as const;
+function SouthFront({ alt }: { alt: string }) {
+  const wide = entrance["1440"], upright = entrance["390"];
+  return (
+    <picture>
+      <source media="(max-width: 700px)" srcSet={upright.url} width={upright.width} height={upright.height} />
+      <img className="ea-plate" src={wide.url} width={wide.width} height={wide.height} alt={alt} fetchPriority="high" />
+    </picture>
+  );
+}
+function Cabinet({ alt, lazy = false }: { alt: string; lazy?: boolean }) {
+  const { url, width, height } = entrance.cabinet;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className="ea-plate" src={url} width={width} height={height} alt={alt} loading={lazy ? "lazy" : undefined} />;
+}
+/** Development only: `?entrance=live` draws the scene itself over the south front. */
+const liveEntrance = () =>
+  process.env.NODE_ENV === "development" &&
+  typeof location !== "undefined" &&
+  new URLSearchParams(location.search).get("entrance") === "live";
+
 export default function Entrance({
   map,
   world = false,
@@ -93,16 +113,10 @@ export default function Entrance({
         aria-label="Featured views of the estate"
         aria-roledescription="carousel"
       >
-        {view.image === "library" ? <Plate key={view.image} name={view.image} alt={view.alt} priority /> : view.image === "cabinet" ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={view.image} className="ea-plate" src={entrance.cabinet.url} width={entrance.cabinet.width} height={entrance.cabinet.height} alt={view.alt} />
-        ) : (
-          <picture key={view.image}>
-            <source media="(max-width: 700px)" srcSet={entrance["390"].url} width={entrance["390"].width} height={entrance["390"].height} />
-            <img className="ea-plate" src={entrance["1440"].url} width={entrance["1440"].width} height={entrance["1440"].height} alt={view.alt} fetchPriority="high" />
-          </picture>
-        )}
-        {world && index === 0 && data && process.env.NODE_ENV === "development" && typeof location !== "undefined" && new URLSearchParams(location.search).get("entrance") === "live" && <EntranceLive data={data} />}
+        {view.image === "approach" && <SouthFront alt={view.alt} />}
+        {view.image === "library" && <Plate name={view.image} alt={view.alt} priority />}
+        {view.image === "cabinet" && <Cabinet alt={view.alt} />}
+        {enter && data && liveEntrance() && <EntranceLive data={data} />}
         <div className="ea-hero-shade" />
         <div className="ea-wrap ea-hero-content">
           <div className="ea-hero-copy" aria-live="polite" aria-atomic="true">
@@ -240,10 +254,11 @@ export default function Entrance({
               onClick={() => onEnter?.(false)}
             >
               <div className="ea-card-image">
-                {d.image === "cabinet"
-                  // eslint-disable-next-line @next/next/no-img-element
-                  ? <img className="ea-plate" src={entrance.cabinet.url} width={entrance.cabinet.width} height={entrance.cabinet.height} alt="" loading="lazy" />
-                  : <Plate name={d.image} alt="" size="(max-width: 700px) 94vw, 32vw" />}
+                {d.image === "cabinet" ? (
+                  <Cabinet alt="" lazy />
+                ) : (
+                  <Plate name={d.image} alt="" size="(max-width: 700px) 94vw, 32vw" />
+                )}
               </div>
               <div className="ea-card-body">
                 <p className="ea-overline">{d.category}</p>

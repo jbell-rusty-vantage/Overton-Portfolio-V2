@@ -60,7 +60,16 @@ for (let i=0;i<64;i++) {
 }
 /** The same hedge as one run round the oval, for drawing: the boxes above remain the
     obstacles a visitor walks round. */
-export const HEDGE_RUN = { cx: 31.5, cz: -6.63, rx: 6, rz: 12.7, half: 0.42, height: 0.85, open: (x: number, z: number) => x < 26.2 && z > -8.7 && z < -6.1 };
+export const HEDGE_RUN = {
+  cx: 31.5,
+  cz: -6.63,
+  rx: 6,
+  rz: 12.7,
+  half: 0.42,
+  height: 0.85,
+  /** The west entrance, where nothing is planted. */
+  open: (x: number, z: number) => x < 26.2 && z > -8.7 && z < -6.1,
+};
 // Bare lawn reaches the south weatherboards in the 2021 photograph.
 export const foundation: Box[] = [];
 export type Fence = { from: [number,number]; to: [number,number]; kind: "picket" | "board" };
@@ -171,7 +180,7 @@ export type Person = { role: Role; x: number; z: number; yaw: number };
 /** Whether anyone is out on the grounds. Off until the figures can match the
     photographed surroundings; set to true to bring all of them back. Adding ?people=1 or
     ?people=0 to the address shows either version without changing this. */
-export const SHOW_PEOPLE = false;
+const SHOW_PEOPLE = false;
 export function peopleShown() {
   const asked = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("people");
   return asked === null ? SHOW_PEOPLE : asked !== "0";

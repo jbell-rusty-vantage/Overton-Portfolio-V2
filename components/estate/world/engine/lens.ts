@@ -1,7 +1,8 @@
 /* The camera's lens for the detailed tier: contact shading where surfaces meet, a little
-   bloom round bright things and a photographic finish. The room is drawn exactly as
-   before into an antialiased target; everything here works on that finished picture, so
-   paper held up to the visitor keeps the colour of the DOM page laid over it. */
+   bloom round bright things and a photographic finish. The scene is first drawn into an
+   antialiased target exactly as the canvas would show it; everything here works on that
+   finished picture, so paper held up to the visitor keeps the colour of the DOM page laid
+   over it. */
 import * as THREE from "three";
 
 const vertex = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
@@ -85,8 +86,10 @@ export class Lens {
   constructor(private renderer: THREE.WebGLRenderer) {
     const depth = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
     this.target = new THREE.WebGLRenderTarget(1, 1, { samples: 4, depthTexture: depth });
-    // Drawn as the canvas itself would be: tone-mapped, display-referred, and with the
-    // very same shader programs, so switching the lens off never recompiles anything.
+    // Drawn as the canvas itself would be: tone-mapped and display-referred. Three.js
+    // does that only for the canvas and for XR targets, so this one is marked as an XR
+    // target; no headset is involved. The shader programs are then the very same ones, and
+    // switching the lens off never recompiles anything.
     this.target.texture.colorSpace = THREE.SRGBColorSpace;
     // Plain bytes on both sides of the multisample resolve, whose formats must match.
     this.target.texture.internalFormat = "RGBA8";
@@ -104,12 +107,25 @@ export class Lens {
         depthWrite: false,
         toneMapped: false,
       });
-    const lens = () => ({ tDepth: depth, uNearFar: new THREE.Vector2(), uHalf: new THREE.Vector2(), uTexel: new THREE.Vector2() });
+    const lens = () => ({
+      tDepth: depth,
+      uNearFar: new THREE.Vector2(),
+      uHalf: new THREE.Vector2(),
+      uTexel: new THREE.Vector2(),
+    });
     this.passes = {
       occlusion: pass(occlusion, lens(), { SAMPLES: 12 }),
       bright: pass(bright, { tColor: this.target.texture }),
       blur: pass(blur, { tColor: null, uStep: new THREE.Vector2() }),
-      finish: pass(finish, { ...lens(), tColor: this.target.texture, tShade: this.shade.texture, tBloom: this.glow[0].texture, uShade: 1, uBloom: 0.3, uFinish: 1 }),
+      finish: pass(finish, {
+        ...lens(),
+        tColor: this.target.texture,
+        tShade: this.shade.texture,
+        tBloom: this.glow[0].texture,
+        uShade: 1,
+        uBloom: 0.3,
+        uFinish: 1,
+      }),
     };
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.passes.finish);
     this.quad.frustumCulled = false;
@@ -140,7 +156,8 @@ export class Lens {
     passes.finish.uniforms.uFinish.value = reading ? 0 : 1;
     passes.finish.uniforms.uBloom.value = reading ? 0 : 0.3;
     // The frame's own counts are the scene's, not the last full-screen pass's.
-    const info = renderer.info, auto = info.autoReset;
+    const info = renderer.info,
+      auto = info.autoReset;
     info.autoReset = false;
     info.reset();
     try {

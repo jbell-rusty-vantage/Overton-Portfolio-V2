@@ -3,7 +3,6 @@
    inspection and playback; the location hash is the single description of where the
    visitor stands and what they hold, so Back, reload and a shared link all resolve to
    the same room state. Everything selectable in the scene is also a real control here. */
-import entrance from "@/content/library/entrance-delivery.json";
 import {
   useCallback,
   useEffect,
@@ -12,6 +11,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import entrance from "@/content/library/entrance-delivery.json";
 import type { EstateData, ExhibitMedia } from "@/lib/estate/model";
 import { detailHref, withinPreview } from "@/lib/library/paths";
 import { type Volume } from "@/lib/library/types";
@@ -513,6 +513,12 @@ export default function World({
     engine.controller.go("approach");
   }
 
+  const atCabinet = route.place === "cabinet" || route.place === "screen";
+  const backdrop = walkIn
+    ? entrance[narrow ? "390" : "1440"].url
+    : atCabinet
+      ? entrance.cabinet.url
+      : "/travellers-rest/plates/library" + (narrow ? "-small" : "") + ".webp";
   const here = floorLevel === "ground" ? places[arrived ?? route.place] : { title: floorLevel === "landing" ? "The upper landing" : "The stair" };
   const restName = object
     ? { desk: "Return to the desk", drawers: "Return to the drawer", map: "Return to the map table", entry: "Return to the wall" }[object.home as string] ?? "Put it back"
@@ -533,13 +539,7 @@ export default function World({
         className="tw-loading"
         role="status"
         aria-hidden={ready || undefined}
-        style={{
-          backgroundImage: "url(" + (walkIn
-            ? entrance[narrow ? "390" : "1440"].url
-            : route.place === "cabinet" || route.place === "screen"
-              ? entrance.cabinet.url
-              : "/travellers-rest/plates/library" + (narrow ? "-small" : "") + ".webp") + ")",
-        }}
+        style={{ backgroundImage: "url(" + backdrop + ")" }}
       >
         {!ready && (
           <>
